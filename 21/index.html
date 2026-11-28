@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reto de 21 días de Venta Consciente · Método RCM</title>
+<meta name="description" content="21 días, de 1 a 5 minutos por día, para ofrecer lo que hacés sin culpa, sin presión y sin perseguir a nadie. Gratis. Método RCM de Rodrigo Marco.">
+<meta property="og:title" content="Reto de 21 días de Venta Consciente">
+<meta property="og:description" content="Ofrecé lo que hacés sin culpa y sin presión. De 1 a 5 minutos por día. Gratis.">
+<meta property="og:image" content="https://rcmelsalto.com/reto/icon-512.png">
+<link rel="icon" href="/reto/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Lexend:wght@300;400;500;600&display=swap">
+<style>
+:root{--bg:#0b0907;--gold:#D6AA50;--hi:#F4CD62;--cream:#F7F1E3;--mute:#C9BFAA;--gray1:#5a5c63;--gray2:#4a4c53;--line:rgba(226,186,96,.35);--orange:#E8762C}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:Lexend,system-ui,sans-serif;font-size:18px;line-height:1.55}
+.w{max-width:720px;margin:0 auto;padding:0 22px}
+section{padding:56px 0}
+.eyebrow{font-family:"Barlow Condensed";font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--hi);font-size:15px}
+h1,h2{font-family:"Barlow Condensed";font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:.01em}
+h1{font-size:clamp(52px,12vw,84px)}
+h1 span,h2 span{color:var(--hi)}
+h2{font-size:clamp(36px,8vw,52px);margin:10px 0 22px}
+p+p{margin-top:12px}
+.hero{padding-top:40px;background:radial-gradient(100% 60% at 50% 0%,#2a2111 0%,var(--bg) 70%)}
+.logo{width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 2px var(--line),0 0 40px rgba(244,205,98,.18);display:block;margin-bottom:26px}
+.lead{font-size:21px;margin:22px 0 0;color:var(--cream)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 28px}
+.pill{border:1.5px solid var(--line);color:var(--hi);border-radius:999px;padding:7px 16px;font-size:15px;font-weight:500}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--hi);color:#211a0f;text-decoration:none;font-weight:600;font-size:19px;padding:17px 30px;border-radius:999px;box-shadow:0 8px 28px rgba(244,205,98,.25);transition:transform .08s}
+.cta:active{transform:scale(.97)}
+.ghost{display:inline-block;margin-left:6px;color:var(--cream);font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.fecha{margin-top:18px;font-size:16px;color:var(--mute)}
+.fecha b{color:var(--hi);font-weight:600}
+.card{background:linear-gradient(180deg,var(--gray1),var(--gray2));border:1px solid var(--line);border-radius:18px;padding:22px 22px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.grid{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.n{width:52px;height:52px;border-radius:50%;border:2px solid var(--hi);color:var(--hi);font-family:"Barlow Condensed";font-weight:800;font-size:28px;display:grid;place-items:center}
+.t{font-family:"Barlow Condensed";font-weight:700;text-transform:uppercase;font-size:26px;color:var(--hi);line-height:1.05}
+.d{color:var(--cream);font-size:17px;margin-top:4px}
+.list{list-style:none;display:grid;gap:12px}
+.list li{padding-left:30px;position:relative}
+.list li:before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--hi)}
+.cream{background:linear-gradient(180deg,#FBF5E4,#F3EAD2);color:#2a2216;border-radius:18px;padding:26px 24px}
+.cream h2{color:#2a2216}.cream h2 span{color:#9a6410}
+.cream p{color:#3a2f20}
+.bio{display:grid;grid-template-columns:1fr;gap:16px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:500;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary:after{content:"+";color:var(--hi);font-size:24px;line-height:1}
+.faq details[open] summary:after{content:"–"}
+.faq p{color:var(--mute);margin-top:10px;font-size:17px}
+.final{text-align:center;padding-bottom:90px}
+footer{border-top:1px solid #2a241b;padding:26px 0 40px;color:#8f8470;font-size:14px;text-align:center}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(11,9,7,.92);backdrop-filter:blur(8px);border-top:1px solid #2a241b;display:none;justify-content:center;z-index:9}
+.sticky .cta{width:100%;max-width:520px;padding:15px}
+@media (max-width:720px){.sticky{display:flex}}
+</style>
+</head>
+<body>
+
+<header class="hero"><section class="w" style="padding-top:20px">
+  <img class="logo" src="/reto/icon-512.png" alt="Método RCM">
+  <p class="eyebrow">Método RCM · Rodrigo Marco</p>
+  <h1>Reto de 21 días<br><span>Venta consciente</span></h1>
+  <p class="lead">Ofrecé lo que hacés <b>sin culpa, sin presión y sin perseguir a nadie.</b> Un hábito nuevo, un 1% por día.</p>
+  <div class="pills"><span class="pill">21 días</span><span class="pill">De 1 a 5 minutos por día</span><span class="pill">Desde tu celular</span><span class="pill">Gratis</span></div>
+  <a class="cta" data-cta="hero" href="/reto/">Quiero sumarme gratis</a>
+  <p class="fecha" id="fechaTxt"><b>Próxima tanda:</b> arranca el <span data-fecha></span>. Podés empezar antes si querés.</p>
+</section></header>
+
+<section class="w">
+  <p class="eyebrow">¿Te pasa esto?</p>
+  <h2>Sabés lo que valés, <span>pero ofrecerlo te cuesta</span></h2>
+  <ul class="list">
+    <li>Te da vergüenza o miedo ofrecer lo que hacés.</li>
+    <li>Escribís el mensaje y no lo mandás.</li>
+    <li>Sentís que vender es molestar o insistir.</li>
+    <li>Arrancás con ganas y a los pocos días se corta.</li>
+  </ul>
+  <p style="margin-top:20px">No es falta de talento. <b>Es un hábito que todavía no está entrenado.</b> Y los hábitos se entrenan.</p>
+</section>
+
+<section class="w">
+  <p class="eyebrow">Cómo funciona</p>
+  <h2>3 semanas, <span>3 pasos</span></h2>
+  <div class="grid">
+    <div class="card row"><div class="n">R</div><div><p class="t">Reconocer · días 1 a 7</p><p class="d">Mirás cómo vendés hoy: qué te frena, qué sentís, qué te decís.</p></div></div>
+    <div class="card row"><div class="n">C</div><div><p class="t">Comunicar · días 8 a 14</p><p class="d">Practicás ofrecer con calma, con tus palabras y a personas reales.</p></div></div>
+    <div class="card row"><div class="n">M</div><div><p class="t">Moverte · días 15 a 21</p><p class="d">Lo hacés parte de tu día, hasta que sale solo.</p></div></div>
+  </div>
+</section>
+
+<section class="w">
+  <p class="eyebrow">Cada día en la app</p>
+  <h2>Corto, claro <span>y práctico</span></h2>
+  <div class="grid">
+    <div class="card row"><div class="n">1</div><div><p class="t">Una idea</p><p class="d">En pocas palabras. Si preferís, la app te la lee en voz alta.</p></div></div>
+    <div class="card row"><div class="n">2</div><div><p class="t">Una pregunta</p><p class="d">Para mirarte con honestidad, sin juzgarte.</p></div></div>
+    <div class="card row"><div class="n">3</div><div><p class="t">Una práctica de 30 segundos</p><p class="d">Con personas reales. Si un día no podés, seguís al otro. Sin culpa.</p></div></div>
+    <div class="card row"><div class="n">4</div><div><p class="t">IA a tu favor</p><p class="d">ChatGPT, Gemini y Perplexity con la pregunta ya armada para tu día. Gratis.</p></div></div>
+  </div>
+  <div class="cream" style="margin-top:22px">
+    <h2>Al día 21, <span>tu resultado</span></h2>
+    <p>Con tus respuestas ves tu <b>patrón de venta</b>: lo que aprendiste, lo que ya sale solo y qué potenciar después.</p>
+  </div>
+</section>
+
+<section class="w">
+  <p class="eyebrow">Es para vos si</p>
+  <h2>Tenés algo valioso <span>para ofrecer</span></h2>
+  <ul class="list">
+    <li>Emprendés, das un servicio o querés empezar a cobrar por lo que sabés.</li>
+    <li>Querés vender sin sentir que traicionás tus valores.</li>
+    <li>Tenés poco tiempo y necesitás algo simple de sostener.</li>
+  </ul>
+</section>
+
+<section class="w">
+  <div class="card bio">
+    <p class="eyebrow">Quién te acompaña</p>
+    <p class="t" style="font-size:34px">Rodrigo Marco</p>
+    <p class="d">Hace unos 20 años que trabajo de forma independiente. Me formé en PNL, coaching ontológico, educación física y trabajo corporal y emocional. Creé el Método RCM para entrenar la mente como estilo de vida, no desde el diagnóstico.</p>
+    <p class="d">Este reto lo hice yo primero. Cada día salió de lo que viví.</p>
+  </div>
+</section>
+
+<section class="w faq">
+  <p class="eyebrow">Preguntas frecuentes</p>
+  <h2>Antes de <span>arrancar</span></h2>
+  <details><summary>¿Cuánto tiempo me lleva?</summary><p>De 1 a 5 minutos por día. La práctica dura 30 segundos.</p></details>
+  <details><summary>¿Es gratis?</summary><p>Sí, los 21 días son gratis. Después, si querés seguir, hay niveles más profundos.</p></details>
+  <details><summary>¿Tengo que saber vender?</summary><p>No. El reto es justamente para entrenarlo desde cero, a tu ritmo.</p></details>
+  <details><summary>¿Y si un día no puedo?</summary><p>Está bien. Tocás “Hoy no pude” y seguís al día siguiente. Lo que cuenta es retomar.</p></details>
+  <details><summary>¿Cómo entro?</summary><p>Tocás el botón, escribís tu nombre y tu email, y te llega un código para entrar. La podés instalar en tu celular como una app.</p></details>
+</section>
+
+<section class="w final">
+  <h2>Tu primer 1% <span>es hoy</span></h2>
+  <p style="color:var(--mute);margin-bottom:26px">La honestidad con vos es la llave.</p>
+  <a class="cta" data-cta="final" href="/reto/">Quiero sumarme gratis</a>
+  <p style="margin-top:18px"><a class="ghost" data-cta="whatsapp" href="https://wa.me/5492915724766?text=Hola%20Rodrigo%2C%20tengo%20una%20pregunta%20sobre%20el%20Reto%20de%2021%20d%C3%ADas" target="_blank" rel="noopener">¿Tenés una pregunta? Escribime por WhatsApp</a></p>
+</section>
+
+<footer class="w">Método RCM · Rodrigo Marco · <a href="/privacidad/" style="color:inherit">Privacidad</a><br>Un 1% por día.</footer>
+<div class="sticky"><a class="cta" data-cta="sticky" href="/reto/">Quiero sumarme gratis</a></div>
+
+<script>
+/* Fecha de la próxima tanda: cambiar acá */
+const FECHA_TANDA="lunes 15 de diciembre";
+document.querySelectorAll("[data-fecha]").forEach(e=>e.textContent=FECHA_TANDA);
+/* Llevar los datos de origen (utm y ref) al link de la app */
+(function(){
+  const q=new URLSearchParams(location.search),keep=new URLSearchParams();
+  ["utm_source","utm_medium","utm_campaign","utm_content","ref"].forEach(k=>{if(q.get(k))keep.set(k,q.get(k))});
+  if(!keep.get("utm_source")) keep.set("utm_source","landing");
+  document.querySelectorAll('a.cta[href="/reto/"]').forEach(a=>a.href="/reto/?"+keep.toString());
+})();
+/* Píxel de Meta */
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','959464557002976');fbq('track','PageView');fbq('track','ViewContent',{content_name:'Landing Reto 21'});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-cta]");if(!a)return;try{fbq(a.dataset.cta==="whatsapp"?'track':'track',a.dataset.cta==="whatsapp"?'Contact':'Lead',{content_name:'Reto 21',boton:a.dataset.cta})}catch(err){}});
+</script>
+</body>
+</html>

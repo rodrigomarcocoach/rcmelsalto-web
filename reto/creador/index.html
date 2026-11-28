@@ -354,6 +354,24 @@ body.tuton .helpbtn{z-index:71}
 <div id="toast" hidden role="alert" style="position:fixed;left:16px;right:72px;top:max(14px,env(safe-area-inset-top,0px));z-index:50;background:#1f180c;border:2px solid var(--gold);color:var(--fg);padding:14px 16px;border-radius:10px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.7)"></div>
 
 <script>
+
+/* ---------- Medición: píxel de Meta + de dónde viene cada persona (sin enviar datos personales) ---------- */
+const PIXEL_ID="959464557002976";
+(function(){try{const q=new URLSearchParams(location.search),o={};["utm_source","utm_medium","utm_campaign","utm_content","ref"].forEach(k=>{if(q.get(k))o[k]=q.get(k).slice(0,60)});if(Object.keys(o).length&&!localStorage.getItem("reto-origen")){o.fecha=new Date().toISOString().slice(0,10);localStorage.setItem("reto-origen",JSON.stringify(o))}}catch(e){}})();
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+try{fbq('init',PIXEL_ID);fbq('track','PageView')}catch(e){}
+function px(ev,params,custom){try{if(window.fbq&&!REAL_ADMIN) fbq(custom?'trackCustom':'track',ev,params||{})}catch(e){}}
+function pxOnce(key,ev,params,custom){if(REAL_ADMIN||!SESSION) return;state.px=state.px||{};if(state.px[key]) return;state.px[key]=1;px(ev,params,custom);save()}
+function pxProgreso(){
+  if(!SESSION||REAL_ADMIN) return;
+  const n=doneCount(state);
+  if(n>=1) pxOnce("d1","RetoDia1",{},true);
+  if(n>=7) pxOnce("d7","RetoDia7",{},true);
+  if(n>=21) pxOnce("d21","RetoCompleto",{},true);
+  if(state.unlocked&&state.unlocked.n2) pxOnce("n2","NivelDesbloqueado",{nivel:"n2",value:17,currency:"USD"},true);
+  if(state.unlocked&&state.unlocked.n3) pxOnce("n3","NivelDesbloqueado",{nivel:"n3",value:17,currency:"USD"},true);
+}
+function fmtOrigen(o){if(!o) return "directo";return [o.utm_source,o.utm_campaign].filter(Boolean).join(" · ")||(o.ref?"invitación":"directo")}
 /* ---------- Contenido ---------- */
 const DAYS=[
 {t:"Qué es un hábito y cómo se compone",i:"Un hábito se compone de estímulo, deseo, acción y resultado.",e:"C",q:"¿Cuál es el estímulo, qué deseo aparece y qué acción sigue cuando pienso en vender?",p:"Escribir el estímulo, el deseo, la acción y el resultado de mi venta."},
@@ -742,6 +760,7 @@ function again(lvl){
 }
 
 function render(){
+  try{pxProgreso()}catch(e){}
   renderTabs(); renderBanner();
   const isLevel=view==="n1"||view==="n2";
   $("admin").hidden=view!=="admin";
@@ -1466,7 +1485,7 @@ function renderAdmin(){
   const rows=ADMIN_ROWS;
   loadNames(rows.map(r=>r.id).filter(id=>!NAMES[id]));
   if(adminSel){ renderAdminDetail(); return }
-  const info=rows.map(r=>Object.assign({id:r.id},rowInfo(r)));
+  const info=rows.map(r=>Object.assign({id:r.id,origen:fmtOrigen(r.s&&r.s.origen)},rowInfo(r)));
   const term=info.filter(i=>i.terminado).length, en2=info.filter(i=>i.nivel===2).length, dts=info.reduce((a,i)=>a+i.destrabes,0);
   const motAll={};rows.forEach(r=>r.s.destrabes.forEach(d=>{motAll[d.motivo]=(motAll[d.motivo]||0)+1}));
   const topM=Object.keys(motAll).sort((a,b)=>motAll[b]-motAll[a]).slice(0,3);
@@ -1481,9 +1500,9 @@ function renderAdmin(){
   h+='<div class="block"><p class="k">Participantes</p>';
   if(!rows.length) h+='<p class="mute">Todavía nadie empezó. Cuando compartas la página, van a aparecer acá.</p>';
   else{
-    h+='<div class="scroll"><table class="tbl"><thead><tr><th>Nombre</th><th>Nivel</th><th>Día</th><th>Hechos</th><th>Racha</th><th>Último ingreso</th><th>Ayuda</th></tr></thead><tbody>';
+    h+='<div class="scroll"><table class="tbl"><thead><tr><th>Nombre</th><th>Nivel</th><th>Día</th><th>Hechos</th><th>Racha</th><th>Último ingreso</th><th>Ayuda</th><th>Llegó por</th></tr></thead><tbody>';
     info.sort((a,b)=>(b.ultimo||"").localeCompare(a.ultimo||"")).forEach(i=>{
-      h+='<tr class="click" data-p="'+esc(i.id)+'"><td>'+esc(i.nombre)+(i.terminado?"":"")+'</td><td>'+i.nivel+'</td><td>'+i.dia+'</td><td>'+i.hechos+'/21</td><td>'+i.racha+'</td><td>'+esc(i.ultimo)+'</td><td>'+i.destrabes+'</td></tr>';
+      h+='<tr class="click" data-p="'+esc(i.id)+'"><td>'+esc(i.nombre)+(i.terminado?"":"")+'</td><td>'+i.nivel+'</td><td>'+i.dia+'</td><td>'+i.hechos+'/21</td><td>'+i.racha+'</td><td>'+esc(i.ultimo)+'</td><td>'+i.destrabes+'</td><td>'+esc(i.origen)+'</td></tr>';
     });
     h+='</tbody></table></div><p class="mute" style="font-size:.9rem">Tocá una fila para ver sus respuestas.</p>';
     h+='<div class="btns"><button type="button" class="btn ghost" id="csvBtn">Copiar datos (CSV)</button></div>';
@@ -1665,6 +1684,8 @@ async function afterLogin(session){
   else { await SB.from("participantes").upsert({user_id:session.user.id,email:EMAIL,nombre:NOMBRE,state:JSON.parse(JSON.stringify(state)),updated_at:new Date().toISOString()}); }
   try{const {data:adm}=await SB.rpc("soy_admin"); REAL_ADMIN=!!adm}catch(e){REAL_ADMIN=false}
   if(!REAL_ADMIN) PREVIEW=false;
+  try{const o=JSON.parse(localStorage.getItem("reto-origen")||"null");if(o&&!state.origen){state.origen=o;save()}}catch(e){}
+  if(!row&&!REAL_ADMIN) px("CompleteRegistration",{content_name:"Reto 21 días"});
   ADMIN=REAL_ADMIN&&!PREVIEW;
   MI_REF=session.user.id.replace(/-/g,"").slice(0,8);
   await registrarRef(); cargarRegalos();
