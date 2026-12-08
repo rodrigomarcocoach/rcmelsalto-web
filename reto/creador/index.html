@@ -803,13 +803,15 @@ document.addEventListener("click",e=>{
 
 function ADMIN_VIEW(){return view==="admin"}
 /* ---------- Render ---------- */
+/* Mi plan sostiene el hábito solo para quien terminó el Nivel 1 y no siguió al Nivel 2 o 3. Sus datos quedan guardados. */
+function planVisible(){return !(state.unlocked.n2||state.unlocked.n3||state.n2.start||state.n3.start)}
 function renderTabs(){
   const T=(v,icon,l,lock)=>'<button type="button" class="tab'+(view===v?" on":"")+(lock?" lock":"")+'" data-v="'+v+'"'+(view===v?' aria-pressed="true"':'')+'>'+ic(lock?"lock":icon)+'<span>'+l+'</span></button>';
   let h=T("n1","cal","Nivel 1");
   if(state.start) h+=T("avance","axis","Mi avance");
   if(SESSION) h+=T("camino","stairs","Mi camino");
   if(cierreOpen()||(state.cierre&&state.cierre.resumen)) h+=T("cierre","star","Mi cierre");
-  if(state.cierre&&state.cierre.resumen) h+=T("plan","compass","Mi plan");
+  if(state.cierre&&state.cierre.resumen&&planVisible()) h+=T("plan","compass","Mi plan");
   h+=T("n2","target","Nivel 2",!n2Open());
   h+=T("n3","cam","Nivel 3",!n3Open());
   if(ADMIN) h+=T("admin","grid","Panel");
@@ -1035,6 +1037,7 @@ function again(lvl){
 }
 
 function render(){
+  if(view==="plan"&&!planVisible()) view="n2";
   try{pxProgreso()}catch(e){}
   try{if(state.start&&!ADMIN_VIEW()){genPreds();if(evalPreds())save()}}catch(e){}
   renderTabs(); renderBanner();
