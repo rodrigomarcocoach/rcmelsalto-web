@@ -1393,6 +1393,7 @@ function misionesLocal(habito,custom){
   for(const k of [0,1]) Object.keys(BANK_C).forEach(c=>BANK_C[c].forEach(m=>add(k,m,"Para sumar firmeza a tu hábito.")));
   return out[0].concat(out[1],out[2]).slice(0,21);
 }
+const M16={ico:"🎈",t:"Volver a jugar",por:"Ofrecer desde el disfrute, con claridad. Regla: no busques que compren, buscá disfrutar cada invitación. No controles la respuesta.",mini:"Invitá a 1 persona de confianza, con tu estilo. Decí tu precio y preguntá si quiere reservar.",medio:"Hacelo con 3 personas de confianza, cada una a tu manera.",pro:"Hacelo con 5 personas. Disfrutá las 5 invitaciones, sin esperar que compren."};
 async function armarN2(habito,custom){
   if(busy) return; busy=true; render();
   let mis=null, gen="local";
@@ -1411,6 +1412,7 @@ async function armarN2(habito,custom){
     }
   }catch(e){}
   if(!mis) mis=misionesLocal(habito,custom);
+  if(mis&&mis.length>=16) mis[15]=Object.assign({},M16);
   state.n2=Object.assign({},state.n2,{start:ymd(new Date()),days:{},habito,custom:custom||"",misiones:mis,mapa:mapaN2(),gen});
   sel.n2=1; busy=false; save(); render(); scrollTo(0,0); confetti();
 }
