@@ -434,7 +434,7 @@ const DAYS=[
 {t:"Agradece, reconoce, acepta, adopta la postura deseada",i:"Agradecer trae el reconocimiento inmediato de la situación y de lo que se tiene. Aceptar es tomar el momento tal como es. Adoptar la postura deseada es emular la actitud de quien vive agradecido. Es un bucle virtuoso.",e:"RM",q:"¿Cómo es mi cuerpo cuando ofrezco desde el agradecimiento?",p:"Agradecer, reconocer, aceptar y adoptar la postura de quien vive agradecido."},
 {t:"Dónde está puesta tu atención, está puesta tu energía",i:"Lo que atendés crece.",e:"R",q:"¿Dónde está mi atención cuando hablo con alguien?",p:"Atender solo a la persona o a su mensaje durante 30 segundos."},
 {t:"Hecho mejor que perfecto",i:"Una versión imperfecta terminada vale más que una perfecta postergada.",e:"M",q:"¿Qué ofrecimiento estoy postergando por querer que salga perfecto?",p:"Enviar el mensaje en su versión imperfecta."},
-{t:"Integración: automatización del hábito",i:"Lo que empezó con atención, energía, práctica y repetición ahora sucede en piloto automático.",e:"RCM",q:"¿Cómo sé que integré la venta consciente?",p:"Revisar las cinco señales aplicadas a mi forma de vender."}
+{t:"Integración: automatización del hábito",i:"Lo que empezó con atención, energía, práctica y repetición ahora sucede en piloto automático.",e:"RCM",q:"¿Cómo sé que integré la venta consciente?",p:"Mirá tus 21 días y escribí 1 cosa que hoy hacés sin pensarlo y que antes te costaba."}
 ];
 const L1={days:DAYS,stages:["Creación","Construcción","Automatización"]};
 const SIGNS=["Lo que antes te molestaba ya no te domina.","Ves la injusticia y ya no te quedás enroscado.","Lo que antes te frenaba por miedo ahora te energiza, con miedo también.","Lo que comenzó con atención, energía, práctica y repetición ahora sucede en piloto automático.","No te lo tomás personal y podés reírte de vos mismo."];
@@ -610,7 +610,7 @@ function perfilForm(edit){
 function enfoqueHtml(D,n){
   const P=perfilDe(); if(!P||view!=="n1") return "";
   const e=(D.e||"R")[0], obj=(state.perfil.objetivo||"").trim();
-  let h='<div class="foco"><span class="fk">'+ic("target")+' Para tu objetivo</span><span>'+esc(P[e]||P.M)+'</span>'+(obj?'<span class="fobj">“'+esc(obj.length>110?obj.slice(0,107)+"...":obj)+'”</span>':'')+'</div>';
+  let h='<div class="foco"><span class="fk">'+ic("target")+' Para tu objetivo</span><span>'+esc(P[e]||P.M)+'</span>'+(obj?'<span class="fobj">“'+esc(obj)+'”</span>':'')+'</div>';
   const k=Math.floor((n-1)/7), prev=k>0&&state.semanal&&state.semanal[k];
   if(prev){
     if(prev.ritmo&&RITMOS[prev.ritmo]) h+='<div class="foco soft"><span class="fk">'+ic("stairs")+' Tu ritmo · semana '+(k+1)+'</span><span>'+esc(RITMOS[prev.ritmo].t)+'</span></div>';
@@ -1339,7 +1339,7 @@ const DEEP={
  18:M("🙏","","Agradecé en voz alta 1 cosa antes de ofrecer.","Agradecé, aceptá cómo estás y ofrecé desde ahí.","Hacelo antes de cada oferta del día."),
  19:M("🎯","","30 segundos de atención total a 1 mensaje.","En una charla, escuchá sin pensar tu respuesta.","Hacelo en todas las charlas de hoy."),
  20:M("✅","","Mandá 1 mensaje sin corregirlo.","Mandá la oferta que venís postergando, tal como está.","Mandá 3 mensajes sin corregir."),
- 21:M("🔁","","Marcá 1 de las 5 señales que ya vivís.","Marcá tus señales y escribí 1 ejemplo real.","Contale a alguien qué cambió en tu forma de vender.")
+ 21:M("🔁","","Escribí 1 cosa que hoy te sale natural al vender.","Escribí 3 cosas que te salen natural, con 1 ejemplo real.","Contale a alguien qué cambió en tu forma de vender.")
 };
 const BANK_H={
  ofrecer:[M("📋","Tu lista","Escribí 3 nombres de personas a quien ofrecerle.","Escribí 10 nombres.","Escribí 20 y ofrecé a 1 hoy."),M("✉️","1 oferta hoy","Escribí tu oferta, sin mandarla.","Ofrecé tu servicio a 1 persona.","Ofrecé a 3 personas."),M("🎙️","Audio de 30 segundos","Grabá el audio para vos.","Mandá un audio contando qué ofrecés.","Mandalo a 3 personas."),M("📲","Historia que ofrece","Escribí el texto de la historia.","Subí una historia diciendo qué ofrecés.","Subí 3 historias con cómo pedirlo."),M("🙋","Pedí permiso","Escribí: “¿Te puedo contar algo que hago?”.","Usá esa frase con 1 persona.","Usala con alguien que no conocés tanto."),M("🔁","Tu hora de ofrecer","Elegí tu hora de ofrecer.","Ofrecé hoy a esa hora.","Ofrecé a 2 personas a esa hora."),M("🏁","Tu récord","Contá cuántas ofertas hiciste esta semana.","Hacé hoy 1 más que tu mejor día.","Hacé hoy 2 más que tu mejor día.")],
