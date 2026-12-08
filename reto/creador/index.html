@@ -313,6 +313,46 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
 .tutbtns .btn.ghost{background:transparent;color:#F7F1E3;border:1px solid rgba(247,241,227,.55)}
 .tutbtns .btn:disabled{opacity:.4}
 body.tuton .helpbtn{z-index:71}
+
+/* Fase 1: perfil, revisión, predicciones (toque futurista sobrio) */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:inherit;font-size:.95rem;background:transparent;color:var(--ztxt,#f2ece0);border:1px solid var(--zline,#5a4a30);border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .08s,background .15s,border-color .15s}
+.pill:active{transform:scale(.97)}
+.pill.on{background:linear-gradient(180deg,#F4CD62,#d9a93f);color:#211a0f;border-color:#F4CD62;box-shadow:0 0 0 3px rgba(244,205,98,.15)}
+.pill.sm{padding:6px 14px;font-size:.88rem}
+.pill small{font-size:.75rem;opacity:.85}
+.overlay .pill{color:var(--fg);border-color:var(--line)}
+.overlay .pill.on{color:#211a0f}
+.overlay .ql{display:grid;gap:10px}
+.overlay .ql p{font-weight:600}
+.overlay input[type=text]{width:100%;font:inherit;padding:12px;background:#fbf5e4;color:#211a0f;border:1px solid var(--gold);border-radius:8px}
+.energ{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.energ .ek{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--zhi,#F4CD62)}
+.foco{display:grid;gap:4px;padding:12px 14px;border:1px solid rgba(244,205,98,.45);border-radius:10px;background:linear-gradient(135deg,rgba(244,205,98,.10),rgba(244,205,98,0) 70%)}
+.foco.soft{border-color:rgba(244,205,98,.22);background:transparent}
+.foco .fk{display:flex;gap:8px;align-items:center;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#F4CD62}
+.foco span{color:var(--ztxt,#f2ece0)}
+.foco .fobj{font-style:italic;color:var(--zmute,#d6cdba)!important;font-size:.92rem}
+.z-pf,.z-sem{background:linear-gradient(180deg,#5a5c63 0%,#4a4c53 100%);border:1px solid rgba(226,186,96,.55);border-radius:14px;padding:0 20px 20px;gap:14px}
+.z-pf .zhead,.z-sem .zhead{color:#F4CD62;padding:16px 0 10px;border-bottom:1px solid rgba(226,186,96,.3);letter-spacing:.18em;font-size:.95rem}
+.z-pf textarea{background:#FBF5E4;color:#211a0f}
+.preds{display:grid;gap:10px}
+.pred{position:relative;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:14px 16px;border-radius:12px;border:1px solid rgba(244,205,98,.28);background:linear-gradient(160deg,#1b1812,#121009);overflow:hidden}
+.pred p{color:var(--fg);font-weight:600}
+.pred .ps{display:block;margin-top:4px;font-size:.85rem;color:var(--mute)}
+.pred .pm{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(244,205,98,.5);color:#F4CD62;font-weight:800}
+.pred.pend{border-color:rgba(244,205,98,.55);box-shadow:0 0 18px rgba(244,205,98,.08)}
+.pred.pend:after{content:"";position:absolute;left:-40%;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(244,205,98,.08),transparent);animation:brillo 3.2s ease-in-out infinite}
+.pred.ok .pm,.pred.roto .pm{background:#F4CD62;color:#211a0f;border-color:#F4CD62}
+.pred.ok .ps,.pred.roto .ps{color:#F4CD62}
+.pred.no{opacity:.75}
+@keyframes brillo{0%{left:-40%}60%,100%{left:110%}}
+.pline{display:grid;grid-template-columns:repeat(21,1fr);gap:3px;margin:4px 0}
+.pline i{height:4px;border-radius:2px;background:#2c2820;transform-origin:left;animation:traza .5s ease-out both}
+.pline i.on{background:linear-gradient(90deg,#d9a93f,#F4CD62);box-shadow:0 0 6px rgba(244,205,98,.45)}
+.pline i.sk{background:#6a5a3a}
+@keyframes traza{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.pred.pend:after,.pline i{animation:none}}
 </style>
 </head>
 <body>
@@ -529,6 +569,239 @@ function save(){
   },600);
 }
 
+/* ---------- Fase 1: perfil, revisión semanal, patrones y predicciones ---------- */
+const PERFILES=[
+ {id:"asalariado",l:"Asalariado/a",vende:"tu valor, tu tiempo y tu forma de trabajar",a:"empleadores, jefes y reclutadores",
+  R:"Mirá qué sabés hacer que vale más de lo que hoy te pagan.",C:"Llevá la práctica de hoy a una entrevista, un mensaje a un reclutador o una charla con tu jefe.",M:"Hoy, un contacto: una empresa, un conocido o una postulación."},
+ {id:"comercio",l:"Empleado/a de comercio",vende:"los productos del local y tu atención",a:"los clientes que entran",
+  R:"Fijate qué te sale natural cuando atendés y qué te frena.",C:"Probá la práctica de hoy con el próximo cliente que entre.",M:"Hoy, una recomendación más de lo habitual, sin presión."},
+ {id:"emprendedor",l:"Emprendedor/a",vende:"tu producto o servicio",a:"tus primeros clientes y tu comunidad",
+  R:"Mirá qué problema resolvés mejor que nadie.",C:"Llevá la práctica a un mensaje, una historia o una charla con un cliente.",M:"Hoy, una oferta concreta a una persona real."},
+ {id:"dueno",l:"Dueño/a de negocio",vende:"tu negocio, y tu visión a tu equipo",a:"clientes, equipo y proveedores",
+  R:"Fijate qué le transmitís a tu equipo cuando vende.",C:"Usá la práctica de hoy con un cliente o con alguien de tu equipo.",M:"Hoy, un paso que mueva la caja: un cliente, un precio o un acuerdo."},
+ {id:"empresario",l:"Empresario/a",vende:"proyectos, alianzas y decisiones",a:"socios, clientes grandes y tu equipo",
+  R:"Reconocé qué conversación venís postergando.",C:"Llevá la práctica a una reunión o a una propuesta clave.",M:"Hoy, una conversación que abra una puerta."},
+ {id:"inversor",l:"Inversor/a",vende:"confianza a proveedores, socios y compradores",a:"proveedores, socios y compradores mayoristas",
+  R:"Pensá por qué alguien te elegiría a vos y no a otro.",C:"Armá tu propuesta en 3 frases claras para un socio o un comprador.",M:"Hoy, un contacto con un comprador, un proveedor o un socio."},
+ {id:"otro",l:"Otro",vende:"lo que elegís ofrecer",a:"las personas que te importan",
+  R:"Mirá qué tenés para dar que hoy no estás mostrando.",C:"Llevá la práctica a una conversación real de tu día.",M:"Hoy, un paso chico hacia tu objetivo."}
+];
+const FRENOS=[["miedo","Miedo"],["tiempo","Falta de tiempo"],["nose","No sabía qué decir"],["quien","No sabía a quién"],["energia","Poca energía"],["nada","Nada me frenó"]];
+const RITMOS={liviano:{l:"Más liviano",t:"Esta semana vas en versión liviana: leé la idea y hacé la práctica con una persona de confianza. Alcanza."},igual:{l:"Igual",t:"Seguís con el mismo ritmo. Funciona: sostenelo."},profundo:{l:"Más profundo",t:"Esta semana vas más profundo: hacé la práctica con 2 personas y usá la IA para afinar lo que decís."}};
+const ENERGIA=["Baja","Media","Alta"];
+const DSEM=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function perfilDe(s){return PERFILES.find(p=>p.id===((s||state).perfil||{}).tipo)||null}
+function fechaLarga(s){const d=parse(s);return DSEM[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)}
+function hoyYmd(){return ymd(new Date())}
+
+/* Registro de acciones en el servidor (sin datos sensibles). */
+function ev(tipo,detalle,dia){try{if(!SB||!SESSION||REAL_ADMIN) return;SB.from("eventos").insert({user_id:SESSION.user.id,nivel:view,dia:dia||null,tipo,detalle:detalle||{}}).then(()=>{},()=>{})}catch(e){}}
+
+/* ---- Perfil y objetivo ---- */
+let pfTmp=null;
+function perfilForm(edit){
+  const p=state.perfil||{}; pfTmp=pfTmp||{tipo:p.tipo||null};
+  return '<div class="zone z-pf"><div class="zhead">'+ic("compass")+'<span>'+(edit?"Tu punto de partida":"Antes de seguir: tu punto de partida")+'</span></div>'+
+   '<p>¿Desde dónde vendés hoy?</p><div class="pills">'+PERFILES.map(x=>'<button type="button" class="pill'+(pfTmp.tipo===x.id?" on":"")+'" data-pf="'+x.id+'">'+esc(x.l)+'</button>').join("")+'</div>'+
+   '<label for="pfObj"><p>¿Cuál es tu objetivo? En tus palabras, concreto.</p></label><textarea id="pfObj" rows="2" placeholder="Ej.: conseguir un trabajo bien pago de 4 horas, de lunes a viernes.">'+esc(p.objetivo||"")+'</textarea>'+
+   '<div class="btns"><button type="button" class="btn" id="pfSave">Guardar</button>'+(edit?'':'<button type="button" class="btn ghost" id="pfLater">Ahora no</button>')+'</div>'+
+   '<p class="mute" style="font-size:.9rem">Con esto, cada día te muestra cómo aplicar la práctica a tu objetivo.</p></div>';
+}
+function enfoqueHtml(D,n){
+  const P=perfilDe(); if(!P||view!=="n1") return "";
+  const e=(D.e||"R")[0], obj=(state.perfil.objetivo||"").trim();
+  let h='<div class="foco"><span class="fk">'+ic("target")+' Para tu objetivo</span><span>'+esc(P[e]||P.M)+'</span>'+(obj?'<span class="fobj">“'+esc(obj.length>110?obj.slice(0,107)+"...":obj)+'”</span>':'')+'</div>';
+  const k=Math.floor((n-1)/7), prev=k>0&&state.semanal&&state.semanal[k];
+  if(prev){
+    if(prev.ritmo&&RITMOS[prev.ritmo]) h+='<div class="foco soft"><span class="fk">'+ic("stairs")+' Tu ritmo · semana '+(k+1)+'</span><span>'+esc(RITMOS[prev.ritmo].t)+'</span></div>';
+    if(prev.accion) h+='<div class="foco soft"><span class="fk">'+ic("check")+' Tu compromiso</span><span>'+esc(prev.accion)+'</span></div>';
+  }
+  return h;
+}
+
+/* ---- Energía del cuerpo ---- */
+function energiaHtml(d){return '<div class="energ"><span class="ek">Energía del cuerpo</span><div class="pills">'+ENERGIA.map((x,i)=>'<button type="button" class="pill sm'+(d.energia===i+1?" on":"")+'" data-en="'+(i+1)+'">'+x+'</button>').join("")+'</div></div>'}
+
+/* ---- Revisión semanal (días 7, 14 y 21) ---- */
+function semanaPendiente(){
+  if(!state.start) return 0;
+  const t=todayIdx(state); state.semanal=state.semanal||{};
+  for(let k=1;k<=3;k++){ if(t>=k*7 && !state.semanal[k]) return k }
+  return 0;
+}
+function semStats(k){
+  let hechos=0,saltos=0,an=0,ac=0;
+  for(let n=(k-1)*7+1;n<=k*7;n++){const d=state.days[n]||{};if(d.done)hechos++;if(d.skipped)saltos++;if(d.animo){an+=d.animo;ac++}}
+  return {hechos,saltos,animo:ac?an/ac:0};
+}
+function ritmoSugerido(k,sentir){
+  const s=semStats(k);
+  if(s.hechos<=3||s.saltos>=2||(sentir&&sentir<=2)) return "liviano";
+  if(s.hechos>=6&&(sentir||0)>=4&&(!s.animo||s.animo>=3.5)) return "profundo";
+  return "igual";
+}
+let sv=null;
+function openSemanal(k){sv={k,sentir:0,logro:"",freno:null,accion:"",ritmo:null};dt={sem:true};$("overlay").hidden=false;renderSemanal()}
+function renderSemanal(){
+  const s=semStats(sv.k), sug=ritmoSugerido(sv.k,sv.sentir);
+  let h='<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow">Revisión · semana '+sv.k+'</p><button type="button" class="btn ghost" id="semClose" style="padding:6px 12px">Cerrar</button></div>';
+  h+='<h2>Tu semana en 1 minuto</h2><p class="mute">Hiciste '+s.hechos+' de 7 días. Con estas respuestas la app ajusta tu próxima semana.</p>';
+  h+='<div class="ql"><p>1. ¿Cómo te sentiste con tu objetivo?</p><div class="emojis">'+EMO.map((x,i)=>'<button type="button" class="emo'+(sv.sentir===i+1?" on":"")+'" data-svs="'+(i+1)+'" aria-label="'+(i+1)+' de 5">'+x+'</button>').join("")+'</div></div>';
+  h+='<div class="ql"><label for="svLogro"><p>2. ¿Qué lograste?</p></label><textarea id="svLogro" rows="2" placeholder="Aunque sea chico, cuenta.">'+esc(sv.logro)+'</textarea></div>';
+  h+='<div class="ql"><p>3. ¿Qué te frenó?</p><div class="pills">'+FRENOS.map(f=>'<button type="button" class="pill'+(sv.freno===f[0]?" on":"")+'" data-svf="'+f[0]+'">'+f[1]+'</button>').join("")+'</div></div>';
+  h+='<div class="ql"><label for="svAccion"><p>4. ¿Qué pequeña acción te comprometés a hacer?</p></label><input type="text" id="svAccion" value="'+esc(sv.accion)+'" placeholder="Ej.: 3 mensajes, martes y jueves a la mañana."></div>';
+  h+='<div class="ql"><p>5. ¿Cómo seguís la semana que viene?</p><div class="pills">'+Object.keys(RITMOS).map(r=>'<button type="button" class="pill'+((sv.ritmo||sug)===r?" on":"")+'" data-svr="'+r+'">'+RITMOS[r].l+(r===sug?' <small>· sugerido</small>':'')+'</button>').join("")+'</div><p class="mute" style="font-size:.9rem">La sugerencia sale de tus días hechos, tu ánimo y cómo te sentiste. Vos decidís.</p></div>';
+  h+='<div class="btns"><button type="button" class="btn" id="svSave">Guardar mi semana</button></div>';
+  $("dtCard").innerHTML=h;
+}
+function guardarSemanal(){
+  if(!sv.sentir){setStatus("Tocá una carita en la pregunta 1.");return}
+  sv.logro=($("svLogro").value||"").trim(); sv.accion=($("svAccion").value||"").trim();
+  const r=sv.ritmo||ritmoSugerido(sv.k,sv.sentir);
+  state.semanal=state.semanal||{};
+  state.semanal[sv.k]={sentir:sv.sentir,logro:sv.logro,freno:sv.freno,accion:sv.accion,ritmo:r,at:hoyYmd()};
+  ev("revision_semanal",{semana:sv.k,sentir:sv.sentir,freno:sv.freno,ritmo:r},sv.k*7);
+  save(); closeDt(); sv=null; playWin(); render(); setStatus("Semana guardada. Tu recorrido se ajustó.");
+}
+function semanalBtn(){const k=semanaPendiente();return k?'<div class="zone z-sem"><div class="zhead">'+ic("star")+'<span>Revisión de la semana '+k+'</span></div><p>Un minuto para mirar tu semana. Con tus respuestas, la app ajusta la próxima.</p><div class="btns"><button type="button" class="btn" data-semk="'+k+'">Hacer mi revisión</button></div></div>':""}
+
+/* ---- Predicciones comprobables ---- */
+function ritmoActual(){const t=todayIdx(state);let h=0;for(let n=1;n<=t;n++) if(state.days[n]&&state.days[n].done) h++;return {t,h,rate:t?h/t:0}}
+function hechosSemana(k){let c=0;for(let n=(k-1)*7+1;n<=k*7;n++) if(state.days[n]&&state.days[n].done) c++;return c}
+function diaDificil(){
+  const t=todayIdx(state); if(t<8) return null;
+  const c={},tot={};
+  for(let n=1;n<t;n++){const w=parse(addDays(state.start,n-1)).getDay();tot[w]=(tot[w]||0)+1;if(!(state.days[n]&&state.days[n].done)) c[w]=(c[w]||0)+1}
+  const ws=Object.keys(c).filter(w=>tot[w]>=1).sort((a,b)=>(c[b]/tot[b])-(c[a]/tot[a]));
+  if(!ws.length||c[ws[0]]<2) return null; return +ws[0];
+}
+function genPreds(){
+  if(!state.start||cierreOpen()) return;
+  const P=state.pred=state.pred||[], hoy=hoyYmd(), t=todayIdx(state);
+  const abierta=k=>P.some(p=>p.k===k&&p.st==="pend");
+  /* 1. Fecha de fin */
+  if(t>=3&&!abierta("fin")){
+    const r=ritmoActual(), falta=21-doneCount(state);
+    if(r.rate>0&&falta>0){const dias=Math.max(falta,Math.ceil(falta/Math.min(1,r.rate)));const f=addDays(hoy,dias-1);
+      P.push({id:"fin"+hoy,k:"fin",t:"A este ritmo, terminás el día 21 el "+fechaLarga(f)+".",check:f,st:"pend",desde:hoy})}
+  }
+  /* 2. Días hechos en la semana actual */
+  const k=Math.min(3,Math.floor((t-1)/7)+1), kid="sem"+k;
+  if(!P.some(p=>p.id===kid)){
+    const r=ritmoActual(), base=k===1?5:Math.round(Math.min(1,r.rate+0.1)*7), n=Math.max(2,Math.min(7,base));
+    P.push({id:kid,k:"sem",sem:k,n,t:"Esta semana vas a hacer "+n+" de 7 días.",check:addDays(state.start,k*7),st:"pend",desde:hoy});
+  }
+  /* 3. El día que más cuesta */
+  const w=diaDificil();
+  if(w!==null&&!abierta("dia")){
+    let f=hoy;for(let i=1;i<=7;i++){const x=addDays(hoy,i);if(parse(x).getDay()===w){f=x;break}}
+    const n=Math.round((parse(f)-parse(state.start))/86400000)+1;
+    if(n<=21) P.push({id:"dia"+f,k:"dia",dia:n,t:"Los "+DSEM[w]+" te cuestan más. El "+fechaLarga(f)+" va a ser un día difícil. Si lo hacés, rompés el patrón.",check:addDays(f,1),st:"pend",desde:hoy});
+  }
+  if(P.length>15) state.pred=P.slice(-15);
+}
+function evalPreds(){
+  const P=state.pred||[], hoy=hoyYmd(); let cambio=false;
+  P.forEach(p=>{
+    if(p.st!=="pend") return;
+    if(p.k==="fin"){ if(cierreOpen()){p.st="ok";cambio=true} else if(hoy>p.check){p.st="no";cambio=true} }
+    else if(p.k==="sem"){ const h=hechosSemana(p.sem); if(h>=p.n){p.st="ok";cambio=true} else if(hoy>=p.check){p.st="no";cambio=true} }
+    else if(p.k==="dia"){ const d=state.days[p.dia]; if(d&&d.done){p.st="roto";cambio=true} else if(hoy>=p.check){p.st="ok";cambio=true} }
+    if(p.st!=="pend"){p.res=hoy;ev("prediccion",{tipo:p.k,resultado:p.st})}
+  });
+  return cambio;
+}
+function prediccionesHtml(){
+  const P=(state.pred||[]).slice().reverse(); if(!P.length) return '<div class="block"><p class="k">Predicciones</p><p class="mute">Desde el día 3, la app empieza a predecir con tus propios datos. Después comprueba si se cumplió.</p></div>';
+  const lbl={pend:"Se comprueba el ",ok:"Se cumplió",no:"No se cumplió: la app se ajusta",roto:"Rompiste el patrón"};
+  return '<div class="block"><p class="k">Predicciones comprobables</p><div class="preds">'+P.slice(0,6).map(p=>'<div class="pred '+p.st+'"><span class="pm">'+(p.st==="pend"?ic("eye"):p.st==="no"?"○":"✓")+'</span><div><p>'+esc(p.t)+'</p><span class="ps">'+(p.st==="pend"?lbl.pend+fechaLarga(p.check):lbl[p.st])+'</span></div></div>').join("")+'</div></div>';
+}
+
+/* ---- Patrones para la persona ---- */
+function patronesDe(s){
+  const out=[], t=s.start?todayIdx(s):0;
+  if(t<7) return out;
+  const tot={},ok={};
+  for(let n=1;n<=Math.min(t,21);n++){const w=parse(addDays(s.start,n-1)).getDay();tot[w]=(tot[w]||0)+1;if(s.days[n]&&s.days[n].done) ok[w]=(ok[w]||0)+1}
+  const best=Object.keys(tot).sort((a,b)=>((ok[b]||0)/tot[b])-((ok[a]||0)/tot[a]))[0];
+  if(best!==undefined&&ok[best]) out.push({ic:"sun",t:"Tu mejor día es el "+DSEM[best]+".",s:"Ese día hacés la práctica casi siempre."});
+  const en=[[],[],[]];for(let n=1;n<=21;n++){const d=s.days[n];if(d&&d.energia) en[d.energia-1].push(d.done?1:0)}
+  const alta=en[2],baja=en[0];
+  if(alta.length>=2&&baja.length>=2){const pa=Math.round(100*alta.reduce((a,b)=>a+b,0)/alta.length),pb=Math.round(100*baja.reduce((a,b)=>a+b,0)/baja.length);
+    if(pa!==pb) out.push({ic:"bolt",t:pa>pb?"Con energía alta, hacés más la práctica.":"Con energía baja, igual la hacés.",s:"Energía alta: "+pa+"% de días hechos. Baja: "+pb+"%."})}
+  let saltos=0,vuelta=0;for(let n=1;n<21;n++){if(s.days[n]&&s.days[n].skipped){saltos++;if(s.days[n+1]&&s.days[n+1].done) vuelta++}}
+  if(saltos) out.push({ic:"stairs",t:vuelta===saltos?"Después de un “hoy no pude”, siempre volvés al otro día.":"Después de un “hoy no pude”, volviste al otro día "+vuelta+" de "+saltos+" veces.",s:"Retomar es la habilidad que más importa."});
+  const fr={};Object.values(s.semanal||{}).forEach(x=>{if(x.freno&&x.freno!=="nada") fr[x.freno]=(fr[x.freno]||0)+1});(s.destrabes||[]).forEach(d=>{fr[d.motivo]=(fr[d.motivo]||0)+1});
+  const top=Object.keys(fr).sort((a,b)=>fr[b]-fr[a])[0];
+  if(top){const f=FRENOS.find(x=>x[0]===top);out.push({ic:"ask",t:"Lo que más te frena: "+(f?f[1]:motivo(top).nombre).toLowerCase()+".",s:"Aparece "+fr[top]+(fr[top]>1?" veces":" vez")+" en tus respuestas."})}
+  return out;
+}
+function patronesHtml(){
+  const P=patronesDe(state);
+  return '<div class="block"><p class="k">Tus patrones</p>'+(P.length?'<div class="preds">'+P.map(p=>'<div class="pred pat"><span class="pm">'+ic(p.ic)+'</span><div><p>'+esc(p.t)+'</p><span class="ps">'+esc(p.s)+'</span></div></div>').join("")+'</div>':'<p class="mute">Tus patrones aparecen desde el día 7. La primera semana, la app escucha.</p>')+'</div>';
+}
+function lineaProgreso(){
+  let h='<div class="pline" aria-label="Progreso de 21 días">';
+  for(let n=1;n<=21;n++){const d=state.days[n]||{};h+='<i class="'+(d.done?"on":d.skipped?"sk":"")+'" style="animation-delay:'+(n*40)+'ms"></i>'}
+  return h+'</div>';
+}
+function perfilResumen(){
+  const P=perfilDe();
+  if(!P) return '<div class="block"><p class="k">Tu objetivo</p>'+perfilForm(true)+'</div>';
+  return '<div class="block"><p class="k">Tu objetivo</p><div class="pred pat"><span class="pm">'+ic("target")+'</span><div><p>'+esc(state.perfil.objetivo||"Sin objetivo escrito todavía.")+'</p><span class="ps">'+esc(P.l)+' · vendés '+esc(P.vende)+'</span></div></div><div class="btns"><button type="button" class="btn ghost" id="pfEdit">Cambiar</button></div></div>';
+}
+function semanasHtml(){
+  const S=state.semanal||{}, ks=Object.keys(S); if(!ks.length) return "";
+  return '<div class="block"><p class="k">Tus revisiones</p><div style="display:grid;gap:8px">'+ks.map(k=>{const x=S[k],f=FRENOS.find(z=>z[0]===x.freno);return '<div class="week"><b>Semana '+k+' · '+EMO[x.sentir-1]+'</b>'+(x.logro?'<span>Logré: '+esc(x.logro)+'</span>':'')+(f?'<span class="mute">Me frenó: '+esc(f[1])+'</span>':'')+(x.accion?'<span>Me comprometí: '+esc(x.accion)+'</span>':'')+'<span class="mute">Ritmo elegido: '+esc((RITMOS[x.ritmo]||{}).l||"")+'</span></div>'}).join("")+'</div></div>';
+}
+
+/* ---- Panel: patrones del grupo ---- */
+function panelPatrones(rows){
+  if(!rows.length) return "";
+  const activos=rows.filter(r=>r.s.start&&!(r.s.days[21]&&r.s.days[21].done));
+  const porFrenar=activos.filter(r=>{const g=daysSince(r.s.ultimo);return g===2});
+  const frenados=activos.filter(r=>daysSince(r.s.ultimo)>=4);
+  const ab={};frenados.forEach(r=>{let u=0;for(let n=1;n<=21;n++) if(r.s.days[n]&&r.s.days[n].done) u=n;ab[u+1]=(ab[u+1]||0)+1});
+  const diaAb=Object.keys(ab).sort((a,b)=>ab[b]-ab[a])[0];
+  const fr={};rows.forEach(r=>Object.values(r.s.semanal||{}).forEach(x=>{if(x.freno&&x.freno!=="nada") fr[x.freno]=(fr[x.freno]||0)+1}));
+  const topF=Object.keys(fr).sort((a,b)=>fr[b]-fr[a]).slice(0,3);
+  const pf={};rows.forEach(r=>{const p=perfilDe(r.s);if(p) pf[p.l]=(pf[p.l]||0)+1});
+  const preds={ok:0,tot:0};rows.forEach(r=>(r.s.pred||[]).forEach(p=>{if(p.st!=="pend"){preds.tot++;if(p.st==="ok"||p.st==="roto")preds.ok++}}));
+  let h='<div class="block"><p class="k">Patrones del grupo</p><div class="preds">';
+  if(porFrenar.length) h+='<div class="pred pend"><span class="pm">'+ic("eye")+'</span><div><p>'+porFrenar.length+(porFrenar.length>1?" personas están":" persona está")+' por frenarse: hace 2 días que no entra'+(porFrenar.length>1?"n":"")+'.</p><span class="ps">'+esc(porFrenar.map(r=>rowInfo(r).nombre).join(", "))+' · buen momento para escribir'+(porFrenar.length>1?"les":"le")+'</span></div></div>';
+  if(diaAb) h+='<div class="pred pat"><span class="pm">'+ic("stairs")+'</span><div><p>Donde más se frenan: el día '+diaAb+'.</p><span class="ps">'+ab[diaAb]+' de '+frenados.length+' personas que dejaron de entrar se quedaron ahí.</span></div></div>';
+  if(topF.length) h+='<div class="pred pat"><span class="pm">'+ic("ask")+'</span><div><p>Lo que más frena, según las revisiones semanales: '+topF.map(f=>(FRENOS.find(x=>x[0]===f)||[f,f])[1].toLowerCase()).join(", ")+'.</p><span class="ps">'+topF.map(f=>fr[f]).join(" · ")+' menciones</span></div></div>';
+  if(Object.keys(pf).length) h+='<div class="pred pat"><span class="pm">'+ic("target")+'</span><div><p>Desde dónde venden: '+Object.keys(pf).map(k=>k+" ("+pf[k]+")").join(", ")+'.</p></div></div>';
+  if(preds.tot) h+='<div class="pred pat"><span class="pm">✓</span><div><p>Predicciones que se cumplieron: '+preds.ok+' de '+preds.tot+'.</p><span class="ps">Prueba real de cómo funciona el método.</span></div></div>';
+  if(h.slice(-20).indexOf('class="preds">')>-1) h+='<p class="mute">Los patrones aparecen cuando haya revisiones semanales y una semana de datos.</p>';
+  return h+'</div></div>';
+}
+function detallePerfil(s){
+  const P=perfilDe(s); let h="";
+  if(P) h+='<div class="block"><p class="k">Perfil y objetivo</p><p><b>'+esc(P.l)+'</b> · '+esc((s.perfil||{}).objetivo||"sin objetivo escrito")+'</p></div>';
+  const S=s.semanal||{};
+  if(Object.keys(S).length) h+='<div class="block"><p class="k">Revisiones semanales</p>'+Object.keys(S).map(k=>{const x=S[k],f=FRENOS.find(z=>z[0]===x.freno);return '<div class="ans"><b>Semana '+k+' · '+EMO[x.sentir-1]+' · '+esc((RITMOS[x.ritmo]||{}).l||"")+'</b>'+(x.logro?'<span>Logró: '+esc(x.logro)+'</span>':'')+(f?'<span>Lo frenó: '+esc(f[1])+'</span>':'')+(x.accion?'<span>Se comprometió: '+esc(x.accion)+'</span>':'')+'</div>'}).join("")+'</div>';
+  const pt=patronesDe(s); if(pt.length) h+='<div class="block"><p class="k">Sus patrones</p><ul class="list">'+pt.map(p=>'<li>'+esc(p.t)+' <span class="mute">'+esc(p.s)+'</span></li>').join("")+'</ul></div>';
+  return h;
+}
+
+/* ---- Eventos de la Fase 1 ---- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.pf){pfTmp=Object.assign(pfTmp||{},{tipo:t.dataset.pf});document.querySelectorAll("[data-pf]").forEach(b=>b.classList.toggle("on",b===t));return}
+  if(t.id==="pfSave"){const obj=(($("pfObj")||{}).value||"").trim();if(!pfTmp||!pfTmp.tipo){setStatus("Elegí desde dónde vendés.");return}if(!obj){setStatus("Escribí tu objetivo en pocas palabras.");return}state.perfil={tipo:pfTmp.tipo,objetivo:obj,at:hoyYmd()};delete state.perfilEdit;pfTmp=null;ev("perfil",{tipo:state.perfil.tipo});save();render();setStatus("Listo. Tu recorrido ya usa tu objetivo.");return}
+  if(t.id==="pfLater"){state.perfilLuego=hoyYmd();save();render();return}
+  if(t.id==="pfEdit"){state.perfilEdit=true;pfTmp={tipo:state.perfil.tipo};render();return}
+  if(t.dataset.en){const d=dayOf(lv(),sel[view]);d.energia=+t.dataset.en;ev("energia",{v:d.energia},sel[view]);save();render();return}
+  if(t.dataset.semk){openSemanal(+t.dataset.semk);return}
+  if(t.id==="semClose"){closeDt();sv=null;return}
+  if(t.dataset.svs){sv.logro=($("svLogro").value||"");sv.accion=($("svAccion").value||"");sv.sentir=+t.dataset.svs;renderSemanal();return}
+  if(t.dataset.svf){sv.logro=($("svLogro").value||"");sv.accion=($("svAccion").value||"");sv.freno=t.dataset.svf;renderSemanal();return}
+  if(t.dataset.svr){sv.logro=($("svLogro").value||"");sv.accion=($("svAccion").value||"");sv.ritmo=t.dataset.svr;renderSemanal();return}
+  if(t.id==="svSave"){guardarSemanal();return}
+});
+
+function ADMIN_VIEW(){return view==="admin"}
 /* ---------- Render ---------- */
 function renderTabs(){
   const T=(v,icon,l,lock)=>'<button type="button" class="tab'+(view===v?" on":"")+(lock?" lock":"")+'" data-v="'+v+'"'+(view===v?' aria-pressed="true"':'')+'>'+ic(lock?"lock":icon)+'<span>'+l+'</span></button>';
@@ -582,10 +855,12 @@ function renderDay(){
   const chips=["R","C","M"].map(x=>'<span class="chip'+(D.e.indexOf(x)>-1?" on":"")+'" title="'+AXN[x]+'">'+x+'</span>').join("");
   let h=dayHero(n,(view==="n2"?"Nivel 2 · ":"Nivel 1 · ")+stage,D.t,chips+'<span class="axn">'+D.e.split("").map(x=>AXN[x]).join(" · ")+'</span>');
   h+='<div class="tools"><button type="button" class="mini" data-say="day">'+ic("speak")+' Escuchar el día</button></div>'+recDaily();
-  h+='<div class="mood"><div class="zhead">'+ic("sun")+'<span>¿Cómo llegás hoy?</span></div><div class="emojis">'+EMO.map((x,i)=>'<button type="button" class="emo'+(d.animo===i+1?" on":"")+'" data-animo="'+(i+1)+'" aria-label="Ánimo '+(i+1)+' de 5">'+x+'</button>').join("")+'</div></div>';
+  if(view==="n1"&&!PREVIEW&&(!state.perfil||state.perfilEdit)&&(state.perfilEdit||!state.perfilLuego||daysSince(state.perfilLuego)>=3)) h=perfilForm(!!state.perfilEdit)+h;
+  if(view==="n1") h+=semanalBtn();
+  h+='<div class="mood"><div class="zhead">'+ic("sun")+'<span>¿Cómo llegás hoy?</span></div><div class="emojis">'+EMO.map((x,i)=>'<button type="button" class="emo'+(d.animo===i+1?" on":"")+'" data-animo="'+(i+1)+'" aria-label="Ánimo '+(i+1)+' de 5">'+x+'</button>').join("")+'</div>'+energiaHtml(d)+'</div>';
   h+=zone("z-idea",1,"bulb","La idea",'<p class="zidea">'+esc(D.i)+'</p>');
   h+=zone("z-q",2,"ask","Pregunta del día",'<p class="zq">'+esc(D.q)+'</p>');
-  let pr='<p class="mute" style="font-size:.9rem">Es con personas reales, no una simulación. <button type="button" data-v="camino" class="linkb">¿Dudas?</button></p><p class="zdo">'+esc(D.p)+'</p><div class="btns"><button type="button" class="btn'+(d.done?" on":"")+'" id="doneBtn">'+(d.done?"Hecho":"Lo hice")+'</button><button type="button" class="btn ghost" id="skipBtn">'+(d.skipped?"Quitar “hoy no pude”":"Hoy no pude")+'</button></div>';
+  let pr='<p class="mute" style="font-size:.9rem">Es con personas reales, no una simulación. <button type="button" data-v="camino" class="linkb">¿Dudas?</button></p><p class="zdo">'+esc(D.p)+'</p>'+enfoqueHtml(D,n)+'<div class="btns"><button type="button" class="btn'+(d.done?" on":"")+'" id="doneBtn">'+(d.done?"Hecho":"Lo hice")+'</button><button type="button" class="btn ghost" id="skipBtn">'+(d.skipped?"Quitar “hoy no pude”":"Hoy no pude")+'</button></div>';
   if(d.skipped&&!d.done) pr+='<p class="note">Un día perdido no es el fin. Lo que cuenta es retomar. <button type="button" class="btn ghost" data-sos="racha" style="margin-top:10px">Ayudame a retomar</button></p>';
   h+=zone("z-do",3,"bolt","Práctica de 1 a 30 segundos",pr);
   h+=zone("z-write",4,"pen","Mi respuesta de hoy",'<textarea id="ans" placeholder="Unas líneas alcanzan. Podés hablar en vez de escribir.">'+esc(d.answer||"")+'</textarea>'+(DICT?'<div class="tools"><button type="button" class="mini" id="micBtn">Hablar mi respuesta</button></div>':'<p class="mute" style="font-size:.9rem">Tip: tocá el micrófono de tu teclado y hablá en vez de escribir.</p>'),"ans");
@@ -761,6 +1036,7 @@ function again(lvl){
 
 function render(){
   try{pxProgreso()}catch(e){}
+  try{if(state.start&&!ADMIN_VIEW()){genPreds();if(evalPreds())save()}}catch(e){}
   renderTabs(); renderBanner();
   const isLevel=view==="n1"||view==="n2";
   $("admin").hidden=view!=="admin";
@@ -829,8 +1105,9 @@ function renderAvance(){
   let h='<div><p class="eyebrow">Tu estadística</p><h2 style="margin-top:8px">Mi avance</h2></div>';
   h+='<div class="stats"><div class="stat"><b>'+doneCount(o)+'/21</b><span>días hechos</span></div><div class="stat"><b>'+streak(o)+'</b><span>racha de hoy</span></div><div class="stat"><b>'+bestStreak(o)+'</b><span>mejor racha</span></div><div class="stat"><b>'+answersCount(o)+'</b><span>respuestas</span></div><div class="stat"><b>'+hechos+'/'+dts.length+'</b><span>trabas resueltas</span></div></div>';
   h+='<div class="tools"><button type="button" class="mini" data-say="avance">Escuchar mi avance</button></div>';
+  h+=lineaProgreso()+perfilResumen()+prediccionesHtml()+patronesHtml();
   h+=barrasProceso();
-  h+='<div class="block"><p class="k">Tu ánimo día a día</p>'+moodChart(o)+'</div>';
+  h+='<div class="block"><p class="k">Tu ánimo día a día</p>'+moodChart(o)+'</div>'+semanasHtml();
   $("cierre").innerHTML=h;
 }
 function avanceTexto(){
@@ -894,6 +1171,8 @@ function sayText(k){
 }
 /* ---------- Íconos de línea (reemplazan emojis decorativos) ---------- */
 const ICO={
+ check:'<path d="M4 12.5 9.5 18 20 6"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
  ask:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.2v.1"/>',
@@ -1492,6 +1771,7 @@ function renderAdmin(){
   const quietos=info.filter(i=>i.ultimo&&daysSince(i.ultimo)>=3&&!i.terminado);
   let h='<div><p class="eyebrow">Solo lo ves vos</p><h2 style="margin-top:8px">Panel del reto</h2></div>';
   h+='<div class="stats"><div class="stat"><b>'+rows.length+'</b><span>participantes</span></div><div class="stat"><b>'+term+'</b><span>terminaron</span></div><div class="stat"><b>'+en2+'</b><span>en nivel 2</span></div><div class="stat"><b>'+dts+'</b><span>pedidos de ayuda</span></div></div>';
+  h+=panelPatrones(rows);
   if(topM.length) h+='<div class="block"><p class="k">Lo que más traba</p><ul class="list">'+topM.map(m=>'<li>'+esc(motivo(m).l)+' · '+motAll[m]+' veces</li>').join("")+'</ul></div>';
   if(quietos.length) h+='<div class="block"><p class="k">Hace 3 días o más que no entran</p><p>'+quietos.map(q=>esc(q.nombre)).join(", ")+'</p><p class="mute" style="font-size:.9rem">Buen momento para escribirles.</p></div>';
   if(TESTIS.length) h+='<div class="block"><p class="k">Testimonios</p><div style="display:grid;gap:8px">'+TESTIS.slice(0,15).map(g=>'<div class="ans"><span>“'+esc(g.texto)+'”</span><span class="mute" style="font-size:.85rem">'+esc(g.nombre||"")+' · '+(g.permiso?"se puede compartir":"solo para vos")+' · '+esc((g.created_at||"").slice(0,10))+'</span></div>').join("")+'</div></div>';
@@ -1518,6 +1798,7 @@ function renderAdminDetail(){
   if(s.inicio||s.hoy){h+='<div class="block"><p class="k">Inicio hoy (1 a 5)</p><p>'+CHECK.map(c=>c.c+": "+((s.inicio&&s.inicio[c.k])||"–")+" "+((s.hoy&&s.hoy[c.k])||"–")).join(" · ")+'</p></div>'}
   if(s.cierre&&s.cierre.resumen){const r=s.cierre.resumen;h+='<div class="block"><p class="k">Su cierre</p><p>'+esc(r.reconocimiento)+'</p><p class="mute">Eje fuerte: '+esc(AXN[r.eje_fuerte]||"")+' · A trabajar: '+esc(AXN[r.eje_a_trabajar]||"")+'</p></div>'}
   if(s.destrabes.length){h+='<div class="block"><p class="k">Dónde se trabó</p><div style="display:grid;gap:8px">'+s.destrabes.slice().reverse().slice(0,15).map(d=>'<div class="ans"><b>'+esc(motivo(d.motivo).l)+'</b><span>'+esc(d.texto||"")+'</span><span class="mute" style="font-size:.85rem">'+esc((d.at||"").slice(0,10))+' · cuerpo: '+esc(d.cuerpo||"-")+' · '+(d.hecho?"hizo el paso":"no lo hizo todavía")+'</span></div>').join("")+'</div></div>'}
+  h+=detallePerfil(s);
   const lvls=[["Nivel 1",s,DAYS]]; if(s.n2.misiones) lvls.push(["Nivel 2",s.n2,s.n2.misiones]);
   lvls.forEach(([nm,o,D])=>{
     let a="";for(let n=1;n<=21;n++){const d=o.days[n];if(d&&d.answer&&d.answer.trim()) a+='<div class="ans"><span class="mute" style="font-size:.85rem">Día '+n+' · '+esc(D[n-1].t)+(d.done?"":"")+'</span><span>'+esc(d.answer)+'</span></div>'}
@@ -1535,7 +1816,7 @@ function csv(){
 /* ---------- Eventos ---------- */
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,input,tr,a"); if(!t) return;
-  if(t.tagName==="A"){ if(t.dataset.ia){const a=IAS[+t.dataset.ia]; if(a.copy){try{navigator.clipboard.writeText(iaPrompt(t.dataset.ctx,+t.dataset.ia)).then(()=>setStatus("Pregunta copiada. Pegala en Gemini."),()=>{})}catch(err){}}} return }
+  if(t.tagName==="A"){ if(t.dataset.ia){ev("ia",{ia:(IAS[+t.dataset.ia]||{}).id||t.dataset.ia},sel[view]);const a=IAS[+t.dataset.ia]; if(a.copy){try{navigator.clipboard.writeText(iaPrompt(t.dataset.ctx,+t.dataset.ia)).then(()=>setStatus("Pregunta copiada. Pegala en Gemini."),()=>{})}catch(err){}}} return }
   if(t.id==="sosBtn"){openDt(null);return}
   if(t.id==="sugBtn"){openSug();return}
   if(t.id==="sugSend"){sendSug();return}
@@ -1575,7 +1856,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.again){if(t.dataset.sure){again(t.dataset.again)}else{t.dataset.sure="1";t.textContent="¿Seguro? Tocá de nuevo";}return}
   if(t.id==="checkPago"){checkCompra(true);return}
   if(t.id==="codeBtn"){const v=($("codeIn").value||"").trim();if(v&&codeNorm(v)===UNLOCK.n2.token){state.unlocked.n2=ymd(new Date());save();view="n2";render();scrollTo(0,0);confetti();playWin();setStatus("¡Nivel 2 desbloqueado!")}else setStatus("Ese código no es correcto. Revisalo o escribile a Rodrigo.");return}
-  if(t.dataset.animo){const d=dayOf(lv(),sel[view]);d.animo=+t.dataset.animo;save();render();return}
+  if(t.dataset.animo){const d=dayOf(lv(),sel[view]);d.animo=+t.dataset.animo;ev("animo",{v:d.animo},sel[view]);save();render();return}
   if(t.dataset.ck){const v=+t.dataset.val,sc=t.dataset.scope;if(sc==="tmp"){tmpCheck[t.dataset.ck]=v;renderStart();return} state[sc]=Object.assign({},state[sc]||{},{[t.dataset.ck]:v,at:ymd(new Date())});save();render();return}
   if(t.id==="micBtn"){
     if(!DICT) return;
@@ -1591,15 +1872,15 @@ document.addEventListener("click",e=>{
   if(t.dataset.p){adminSel=t.dataset.p;renderAdmin();scrollTo(0,0);return}
   if(t.id==="adminBack"){adminSel=null;renderAdmin();return}
   if(t.id==="csvBtn"){try{navigator.clipboard.writeText(csv()).then(()=>setStatus("Datos copiados. Pegalos en una planilla."),()=>setStatus("No se pudo copiar."))}catch(err){setStatus("No se pudo copiar.")}return}
-  if(t.id==="startBtn"){const o=lv();o.start=$("startDate").value||ymd(new Date()); if(view==="n1"&&Object.keys(tmpCheck).length) state.inicio=Object.assign({at:o.start},tmpCheck);sel[view]=todayIdx(o);save();render();return}
+  if(t.id==="startBtn"){const o=lv();o.start=$("startDate").value||ymd(new Date());ev("inicio_nivel",{}); if(view==="n1"&&Object.keys(tmpCheck).length) state.inicio=Object.assign({at:o.start},tmpCheck);sel[view]=todayIdx(o);save();render();return}
   if(t.id==="doneBtn"){
-    const o=lv(), n=sel[view], d=dayOf(o,n); d.done=!d.done; if(d.done) d.skipped=false; d.at=ymd(new Date());
+    const o=lv(), n=sel[view], d=dayOf(o,n); d.done=!d.done; if(d.done) d.skipped=false; d.at=ymd(new Date()); ev(d.done?"dia_hecho":"dia_desmarcado",{},n);
     if(view==="n1"&&d.done&&SB&&SESSION&&!state.refActivo){state.refActivo=true;SB.rpc("activar_referido").then(()=>{},()=>{})}
     if(view==="n2"&&n===21&&d.done){ save(); render(); confetti(); playWin(); setStatus("¡Terminaste el nivel 2!"); return }
     if(view==="n1"&&n===21&&d.done){ playWin(); if(!state.cierre) state.cierre={at:ymd(new Date())}; save(); view="cierre"; render(); scrollTo(0,0); confetti(); return }
     save(); render(); return
   }
-  if(t.id==="skipBtn"){const d=dayOf(lv(),sel[view]);d.skipped=!d.skipped;if(d.skipped)d.done=false;save();render();return}
+  if(t.id==="skipBtn"){const d=dayOf(lv(),sel[view]);d.skipped=!d.skipped;if(d.skipped)ev("hoy_no_pude",{},sel[view]);if(d.skipped)d.done=false;save();render();return}
   if(t.id==="prev"&&sel[view]>1){sel[view]--;render();return}
   if(t.id==="next"&&sel[view]<21){if(view==="n2"&&n2Locked(sel.n2+1))return;if(view==="n3"&&n3Locked(sel.n3+1))return;sel[view]++;render();return}
   if(t.id==="resetStart"){lv().start=null;save();render();return}
@@ -1686,6 +1967,7 @@ async function afterLogin(session){
   if(!REAL_ADMIN) PREVIEW=false;
   try{const o=JSON.parse(localStorage.getItem("reto-origen")||"null");if(o&&!state.origen){state.origen=o;save()}}catch(e){}
   if(!row&&!REAL_ADMIN) px("CompleteRegistration",{content_name:"Reto 21 días"});
+  ev("ingreso",{nuevo:!row});
   ADMIN=REAL_ADMIN&&!PREVIEW;
   MI_REF=session.user.id.replace(/-/g,"").slice(0,8);
   await registrarRef(); cargarRegalos();
