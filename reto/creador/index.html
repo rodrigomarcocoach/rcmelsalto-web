@@ -353,6 +353,17 @@ body.tuton .helpbtn{z-index:71}
 .pline i.sk{background:#6a5a3a}
 @keyframes traza{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.pred.pend:after,.pline i{animation:none}}
+
+.evcard{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;padding:14px;margin:0 0 14px;border:1px solid rgba(244,205,98,.55);border-radius:14px;background:linear-gradient(160deg,#1b1812,#0f0d09);box-shadow:0 0 18px rgba(244,205,98,.08)}
+.evcard img{width:110px;border-radius:8px;display:block}
+.evcard .evtx{display:grid;gap:6px}
+.evcard p{font-size:.95rem;line-height:1.4}
+.evcard .btn{padding:10px 16px;font-size:.95rem}
+.evcard .evt{font-weight:700;color:#F4CD62;font-size:1.05rem;line-height:1.3}
+.evcard .btns{margin-top:4px}
+.block .evcard{grid-template-columns:1fr;margin:0}
+.block .evcard img{width:100%;max-width:420px}
+@media (max-width:360px){.evcard{grid-template-columns:1fr}.evcard img{width:100%}}
 </style>
 </head>
 <body>
@@ -366,6 +377,7 @@ body.tuton .helpbtn{z-index:71}
   </header>
   <section id="login" class="card" hidden></section>
   <div id="banner"></div>
+  <div id="evento"></div>
   <section id="startPanel" class="card" hidden></section>
   <section id="app" hidden>
     <div class="stats" id="stats"></div>
@@ -817,7 +829,24 @@ function renderTabs(){
   if(ADMIN) h+=T("admin","grid","Panel");
   $("tabs").innerHTML=h;
 }
+/* ---- Eventos presenciales: aviso dentro de la app, se apaga solo al pasar la fecha ---- */
+const EVENTO={id:"charla1112",hasta:"2026-12-11",img:"/reto/charla-flyer.jpg",t:"Conversaciones valientes para relaciones sanas",d:"Una noche para dejar de callar lo que sentís y empezar a elegir cómo te vinculás. Con escenas actuadas en vivo.",cuando:"Viernes 11/12 · 20 hs",donde:"Sala ATTP · Bolivia 1286, Santa Rosa",precio:"2x1 · $20.000 la entrada para dos · desde 22 años",url:"https://metodorcm.impultienda.ar/charla?utm_source=app&utm_medium=aviso&utm_campaign=charla1112"};
+function eventoActivo(){return hoyYmd()<=EVENTO.hasta}
+function eventoCard(compacto){
+  return '<div class="evcard"><img src="'+EVENTO.img+'" alt="Flyer de la charla '+esc(EVENTO.t)+'" loading="lazy"><div class="evtx"><p class="eyebrow">Evento presencial</p><p class="evt">'+esc(EVENTO.t)+'</p>'+(compacto?'':'<p>'+esc(EVENTO.d)+'</p>')+'<p><b>'+esc(EVENTO.cuando)+'</b><br>'+esc(EVENTO.donde)+'</p><p class="mute" style="font-size:.9rem">'+esc(EVENTO.precio)+'</p><div class="btns"><a class="btn" href="'+EVENTO.url+'" target="_blank" rel="noopener" data-evr="1" style="text-decoration:none">Reservar mi entrada</a>'+(compacto?'<button type="button" class="btn ghost" id="evCerrar">Cerrar</button>':'')+'</div></div></div>';
+}
+function renderEvento(){
+  const el=$("evento"); if(!el) return;
+  let cerrado=false;try{cerrado=localStorage.getItem("reto-ev-"+EVENTO.id)==="1"}catch(e){}
+  el.innerHTML=(eventoActivo()&&!cerrado&&view!=="admin"&&view!=="camino")?eventoCard(true):"";
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("#evCerrar,[data-evr]"); if(!t) return;
+  if(t.id==="evCerrar"){try{localStorage.setItem("reto-ev-"+EVENTO.id,"1")}catch(x){};ev("evento_cerrar",{id:EVENTO.id});renderEvento();return}
+  ev("evento_reservar",{id:EVENTO.id});
+});
 function renderBanner(){
+  renderEvento();
   if(PREVIEW){$("banner").innerHTML='<div class="banner"><span>Estás viendo la app <b>como un participante</b>: el Nivel 2 tiene candado y aparece la compra.</span><button type="button" class="btn" id="previewOff">Volver a creador</button></div>';return}
   const o=(view==="n2")?state.n2:(view==="n3")?state.n3:state;
   const gap=daysSince(state.ultimo);
@@ -964,7 +993,8 @@ function renderCamino(){
   h+=paso(3,n3ok?"🎬":"🔒","Nivel 3 · Vender con naturalidad",n3ok?"ok":"lock", n3fin?"Terminado. Tu manifiesto ya está escrito.":(n3ok?"Abierto: 21 días con la cámara, a tu ritmo.":"21 días para mostrarte con naturalidad. USD 17, incluye el Nivel 2."), '<button type="button" class="btn ghost" data-v="n3">'+(n3ok?"Ir al Nivel 3":"Ver el Nivel 3")+'</button>');
   h+=paso(4,"☀️","Domingos del 1% · comunidad","lock", "Encuentros de los domingos y todas las clases grabadas. 1 mes "+dom.mes.precio+" · 3 meses "+dom.tri.precio+".", dom.activo?'<a class="btn" href="'+dom.mes.link+'" target="_blank" rel="noopener" style="text-decoration:none">1 mes</a><a class="btn ghost" href="'+dom.tri.link+'" target="_blank" rel="noopener" style="text-decoration:none">3 meses</a>':'<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero sumarme a Domingos del 1%."))+'" target="_blank" rel="noopener" style="text-decoration:none">Quiero sumarme</a>');
   h+=paso(5,"🎓","Mentoría 1 a 1","", "4 encuentros con Rodrigo, a tu medida. "+ESCALERA.mentoria.precio+". También hay un encuentro suelto de "+ESCALERA.encuentro.precio+".", '<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero saber más de la mentoría 1 a 1."))+'" target="_blank" rel="noopener" style="text-decoration:none">Hablar con Rodrigo</a>');
-  h+=paso(6,"🏕️","Retiros y eventos presenciales","", "Encuentros en persona para vivir el método con otras personas. Próximamente.", '<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero enterarme de los retiros y eventos presenciales."))+'" target="_blank" rel="noopener" style="text-decoration:none">Avisame</a>');
+  if(eventoActivo()) h+='<div class="block" style="margin-bottom:14px"><p class="k">Próximo evento</p>'+eventoCard(false)+'</div>';
+  h+=paso(6,"🏕️","Retiros y eventos presenciales","", eventoActivo()?"Encuentros en persona para vivir el método con otras personas. El próximo: "+EVENTO.cuando+", en Santa Rosa.":"Encuentros en persona para vivir el método con otras personas. Próximamente.", '<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero enterarme de los retiros y eventos presenciales."))+'" target="_blank" rel="noopener" style="text-decoration:none">Avisame</a>');
   h+='</div>';
   /* Referidos */
   h+='<div class="block"><p class="k">Invitá y ganá</p><p>Invitá a alguien a hacer el reto con vos. <b>Cuando arranca su día 1, se te abre una misión de regalo.</b></p>';
