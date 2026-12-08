@@ -1393,6 +1393,13 @@ function misionesLocal(habito,custom){
   for(const k of [0,1]) Object.keys(BANK_C).forEach(c=>BANK_C[c].forEach(m=>add(k,m,"Para sumar firmeza a tu hábito.")));
   return out[0].concat(out[1],out[2]).slice(0,21);
 }
+const M17={ico:"🧭",t:"El juego de las oportunidades",por:"Expandir tu capacidad de crear oportunidades. Regla: no tenés que hacerlas todas. Permitite pensar en grande, sin censurarte. Después elegí una y movete.",mini:"En 30 segundos, escribí 3 oportunidades sin censurarte.",medio:"Escribí 10: eventos, alianzas, negocios, lugares nuevos. Lo que aparezca.",pro:"Llegá a 30. Elegí una y da el primer paso hoy."};
+const AVATAR={t:"El creador libre",d:"Una persona que reconoce sus motivaciones, elige sus valores y se permite jugar en grande.",rasgos:["Se atreve sin necesitar garantías.","Comunica sin buscar aprobación.","Ofrece sin perseguir.","Recibe con gratitud, sin sentir que debe algo.","Crea negocios y experiencias con ambición.","Se permite disfrutar mientras construye.","Aprende de los resultados sin convertirlos en juicios sobre su identidad."],p:"No necesito dejar de ser libre para ser íntegro/a."};
+function avatarHtml(){
+  const a=state.n2.avatar||{}, c=AVATAR.rasgos.filter((x,i)=>a[i]).length;
+  return zone("z-idea",5,"star","Tu nuevo avatar RCM",'<p class="zq">'+esc(AVATAR.t)+'</p><p>'+esc(AVATAR.d)+'</p><p class="mute">Tocá los rasgos en los que ya te reconocés.</p><div class="pills" style="flex-direction:column;align-items:stretch">'+AVATAR.rasgos.map((x,i)=>'<button type="button" class="pill'+(a[i]?" on":"")+'" data-av="'+i+'" style="text-align:left;border-radius:14px;padding:12px 16px">'+(a[i]?"✓ ":"")+esc(x)+'</button>').join("")+'</div><p class="mute" style="font-size:.9rem">Ya te reconocés en '+c+' de '+AVATAR.rasgos.length+'.</p><div class="foco"><span class="fk">'+ic("compass")+' Tu principio</span><span>'+esc(AVATAR.p)+'</span></div>');
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-av]");if(!t) return;state.n2.avatar=Object.assign({},state.n2.avatar||{});const i=+t.dataset.av;state.n2.avatar[i]=!state.n2.avatar[i];ev("avatar",{rasgo:i,on:state.n2.avatar[i]},21);save();render()});
 const M16={ico:"🎈",t:"Volver a jugar",por:"Ofrecer desde el disfrute, con claridad. Regla: no busques que compren, buscá disfrutar cada invitación. No controles la respuesta.",mini:"Invitá a 1 persona de confianza, con tu estilo. Decí tu precio y preguntá si quiere reservar.",medio:"Hacelo con 3 personas de confianza, cada una a tu manera.",pro:"Hacelo con 5 personas. Disfrutá las 5 invitaciones, sin esperar que compren."};
 async function armarN2(habito,custom){
   if(busy) return; busy=true; render();
@@ -1412,7 +1419,7 @@ async function armarN2(habito,custom){
     }
   }catch(e){}
   if(!mis) mis=misionesLocal(habito,custom);
-  if(mis&&mis.length>=16) mis[15]=Object.assign({},M16);
+  if(mis&&mis.length>=17){mis[15]=Object.assign({},M16);mis[16]=Object.assign({},M17)}
   state.n2=Object.assign({},state.n2,{start:ymd(new Date()),days:{},habito,custom:custom||"",misiones:mis,mapa:mapaN2(),gen});
   sel.n2=1; busy=false; save(); render(); scrollTo(0,0); confetti();
 }
@@ -1453,6 +1460,7 @@ function renderN2(){
   if(d.done&&n<21) h+='<div class="nextbox"><p class="zidea">Misión '+n+' hecha.</p><p>'+esc(ANIMOS[n%ANIMOS.length])+'</p><button type="button" class="btn" id="goNext">Ir a la misión '+(n+1)+'</button></div>';
   h+=zone("z-write",3,"pen","¿Qué aprendiste?",'<textarea id="ans" placeholder="Unas líneas alcanzan. Podés hablar en vez de escribir.">'+esc(d.answer||"")+'</textarea><p class="mute" style="font-size:.9rem">Tip: tocá el micrófono de tu teclado y hablá.</p>',"ans");
   h+=iaZone(4);
+  if(n===21) h+=avatarHtml();
   if(n===21&&d.done) h+='<div class="block"><p class="k">Nivel 2 terminado</p><p>Llevaste tu hábito un escalón más arriba: '+puntos+' de excelencia y '+pros+' misiones en Pro.</p><div class="btns"><button type="button" class="btn ghost" data-again="n2">Armar un Nivel 2 nuevo con mis trabas de hoy</button></div></div>'+testiHtml("n2")+'<div class="block"><p class="k">Tu próximo nivel</p><p><b>Nivel 3 · Vender con naturalidad.</b> 21 días para que tu servicio hable por vos.</p><div class="btns"><button type="button" class="btn" data-v="n3">Ver el Nivel 3</button></div></div>';
   h+='<div class="nav"><button type="button" class="btn ghost" id="prev"'+(n===1?" disabled":"")+'>Anterior</button><button type="button" class="btn ghost" id="next"'+(n===21||n2Locked(n+1)?" disabled":"")+'>'+(n2Locked(n+1)&&n<21?"Siguiente":"Siguiente")+'</button></div>';
   $("dayCard").innerHTML=h;
