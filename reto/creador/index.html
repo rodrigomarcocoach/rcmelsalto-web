@@ -1197,7 +1197,7 @@ function sayText(k){
   if(k==="cierre"){const r=state.cierre&&state.cierre.resumen;if(!r) return "¡Lo lograste! Terminaste el reto.";return r.titulo+". "+r.reconocimiento+" Lo que aprendiste: "+(r.aprendizajes||[]).join(" ")+" Tu plan: "+(r.plan||[]).map((p,i)=>"Semana "+(i+1)+": "+p.practica).join(" ")+" "+(r.frase||"")}
   if(k==="dt"&&dt&&dt.res){return dt.res.reconocer+" Tu paso: "+dt.res.paso+" "+(dt.res.frase||"")}
   if(k==="avance") return avanceTexto();
-  if(k==="mision3"){const m=n3Days()[sel.n3-1];return m.t+". "+m.i+" Qué decir hoy: "+m.decir+" Mini: solo te mirás con la cámara prendida. Medio: tu voz o tus manos. Pro: te grabás."}
+  if(k==="mision3"){const n=sel.n3||1,m=n3Days()[n-1],F=FUNC3[n3Func(n,(state.n3.days||{})[n])];return m.t+". "+m.i+" Qué decir hoy: "+m.decir+" Tu herramienta de hoy: "+F.l+". "+F.q+" Mini: "+fTxt(F.mini,m)+" Medio: "+fTxt(F.medio,m)+" Pro: "+fTxt(F.pro,m)}
   if(k==="mision"){const m=state.n2.misiones[sel.n2-1];return m.t+". "+m.por+" Mini: "+(m.mini||m.p)+" Medio: "+(m.medio||m.p)+" Pro: "+m.pro}
   if(k==="plan"){const P=planData();if(!P||!state.plan)return "";const n=planDay(),p=P.sem[Math.min(3,Math.floor((n-1)/7))];return "Hoy, día "+n+". "+p.foco+". "+p.practica+" "+ANIMOS[n%ANIMOS.length]}
   return "";
@@ -1280,6 +1280,7 @@ function iaBase(){
       (p.hab?" Mi hábito de venta: "+p.hab+".":"")+(p.traba?" Lo que me frenaba: "+p.traba+".":"")+
       "\nHoy es el día "+n+" de 21: “"+m.t+"”. Idea del día: "+m.i+"\nLa frase que quiero decir en cámara: “"+m.decir+"”"+
       (lvl?"\nMi nivel de hoy: "+({mini:"prendo la cámara sin grabar y me miro",medio:"grabo solo mi voz o mis manos",pro:"me grabo de frente"})[lvl]+".":"\nNiveles posibles: mirarme con la cámara sin grabar, grabar solo voz o manos, o grabarme de frente.")+
+      (function(){const F=FUNC3[n3Func(n,state.n3.days[n])];return "\nMi herramienta de retención de hoy: "+F.l+" ("+F.q+"). Quiero que se vuelva parte de mi forma natural de hablar, no una regla rígida. Estructura base: principio, desarrollo y desenlace."})()+
       (a?"\nLo que escribí hoy: “"+a.slice(0,400)+"”":"");
   }
   if(view==="n2"){
@@ -1581,6 +1582,45 @@ function renderN3Setup(){
   $("cierre").innerHTML=h;
 }
 function manifiestoTxt(){const m=state.n3.manifiesto||{};return "Mi manifiesto · Vender con naturalidad\n\nYo vendo cuando "+(m.a||"...")+"\nElijo mostrar "+(m.b||"...")+"\nMi servicio habla de "+(m.c||"...")+"\n\nUn 1% por día. · Método RCM"}
+
+/* ---- Nivel 3: herramientas de retención, formadas día a día ---- */
+const FUNC3={
+ pregunta:{l:"Pregunta",q:"Una pregunta que la otra persona se responde por dentro.",ej:"¿Te pasó alguna vez que…?",
+  mini:"Escribí 2 preguntas sobre el tema de hoy. Elegí la que te harías a vos.",medio:"Grabá tu voz: tu pregunta y después la frase del día. Hasta 20 segundos.",pro:"De frente: arrancá con tu pregunta, contá tu idea y cerrá con una frase. 30 a 60 segundos.",
+  vida:"Hoy, en una charla, antes de explicar, preguntá."},
+ gancho:{l:"Gancho",q:"La primera frase. La que hace que alguien se quede.",ej:"Esto me hubiera ahorrado años…",
+  mini:"Escribí 3 primeras frases distintas sobre el tema de hoy. Elegí la que más te frenaría a vos.",medio:"Grabá tu voz: gancho en los primeros 3 segundos, después la frase del día.",pro:"De frente: gancho en 3 segundos, tu idea y un cierre. 30 a 60 segundos.",
+  vida:"Hoy, cuando cuentes algo, empezá por lo más interesante."},
+ promesa:{l:"Promesa",q:"Decí qué se lleva la persona si se queda hasta el final.",ej:"En 30 segundos te cuento cómo…",
+  mini:"Completá en 1 frase: «Si te quedás, te llevás…».",medio:"Grabá tu voz: tu promesa y después cumplila con la frase del día.",pro:"De frente: promesa al principio, cumplila en el medio y cerrá. 30 a 60 segundos.",
+  vida:"Hoy, antes de contar algo, decí qué se va a llevar el otro."},
+ dolor:{l:"Tocar un dolor",q:"Nombrá lo que le pasa a tu persona, con sus palabras. Sin dramatizar.",ej:"Si sentís que… y no sabés por dónde empezar…",
+  mini:"Escribí el problema de tu persona como lo diría ella, en 1 frase.",medio:"Grabá tu voz: nombrá ese dolor y decí «a mí también me pasó».",pro:"De frente: el dolor, lo que viviste vos y lo que cambió. 30 a 60 segundos.",
+  vida:"Hoy, escuchá cómo nombra alguien su problema y repetí sus palabras."},
+ resolucion:{l:"Resolución",q:"Mostrá un paso simple que alivia ese dolor. Uno solo.",ej:"Lo que me funcionó fue esto:…",
+  mini:"Escribí 1 paso simple que ayude a tu persona hoy.",medio:"Grabá tu voz o tus manos mostrando ese paso.",pro:"De frente: el problema en 1 frase, el paso y cómo se siente después. 30 a 60 segundos.",
+  vida:"Hoy, si alguien te cuenta un problema, ofrecé un solo paso simple."},
+ cta:{l:"Llamado a la acción",q:"Una sola acción, clara y fácil de hacer.",ej:"Si te sirvió, escribime «quiero» y te cuento.",
+  mini:"Escribí tu llamado a la acción en 1 frase. Una sola acción.",medio:"Grabá tu voz: la frase del día y cerrá con tu llamado.",pro:"De frente: tu idea y un llamado claro al final. Decilo con calma. 30 a 60 segundos.",
+  vida:"Hoy, terminá una charla con una propuesta clara."},
+ historia:{l:"Historia",q:"Principio, desarrollo y desenlace. Antes, lo que pasó y hoy.",ej:"Antes… Un día pasó… Hoy…",
+  mini:"Escribí 3 frases: antes, lo que pasó y hoy.",medio:"Grabá tu voz contando esas 3 partes. Hasta 30 segundos.",pro:"De frente: principio, desarrollo y desenlace, con un gancho al empezar. 30 a 60 segundos.",
+  vida:"Hoy, contá algo de tu día en 3 frases: principio, desarrollo y final."},
+ completo:{l:"Guion completo",q:"Gancho, dolor, resolución y llamado. Todo junto, con tus palabras.",ej:"¿Te pasa…? Me pasaba igual. Hice esto… Si querés, te cuento.",
+  mini:"Escribí 4 frases: gancho, dolor, resolución y llamado.",medio:"Grabá tu voz con esas 4 frases. Hasta 40 segundos.",pro:"De frente, sin leer: las 4 partes con tus palabras. 30 a 60 segundos.",
+  vida:"Hoy, contá algo en 30 segundos: qué pasa, qué lo resuelve y qué hacer."}
+};
+const FUNC3_DIA=["pregunta","gancho","promesa","historia","pregunta","dolor","historia","resolucion","pregunta","historia","dolor","historia","dolor","promesa","gancho","cta","cta","historia","completo","cta","completo"];
+const TRAMO3_F=["Piezas sueltas: una herramienta por día.","Unir piezas: tu herramienta, siempre con un gancho.","Tu estilo: elegí la herramienta que te salga natural."];
+function n3Func(n,d){return (d&&FUNC3[d.func])?d.func:FUNC3_DIA[n-1]||"gancho"}
+function fTxt(t,m){const tema=m.t||"";return t.replace(/\{tema\}/g,tema).replace(/\{temam\}/g,tema.charAt(0).toLowerCase()+tema.slice(1))}
+function n3Herr(n,m,d,tr){
+  const f=n3Func(n,d), F=FUNC3[f], sug=FUNC3_DIA[n-1];
+  let h='<p class="mute" style="font-size:.9rem">'+esc(TRAMO3_F[tr])+'</p><div class="pills">'+Object.keys(FUNC3).map(k=>'<button type="button" class="pill sm'+(k===f?" on":"")+'" data-fn="'+k+'">'+esc(FUNC3[k].l)+(k===sug?' <small>· de hoy</small>':'')+'</button>').join("")+'</div>';
+  h+='<div class="foco"><span class="fk">'+ic("target")+' '+esc(F.l)+'</span><span>'+esc(F.q)+'</span><span class="fobj">Ejemplo: '+esc(fTxt(F.ej,m))+'</span></div>';
+  return {html:h,f,F};
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-fn]");if(!t||view!=="n3") return;const d=dayOf(state.n3,sel.n3||n3Next());d.func=t.dataset.fn;ev("n3_herramienta",{f:d.func},sel.n3);save();render()});
 function renderN3(){
   const o=state.n3, D=n3Days(), n=sel.n3||n3Next(), m=D[n-1], d=o.days[n]||{}, tr=Math.floor((n-1)/7);
   const hechos=doneCount(o), pros=Object.values(o.days).filter(x=>x.done&&x.nivel==="pro").length;
@@ -1594,9 +1634,10 @@ function renderN3(){
   h+='<div class="tools"><button type="button" class="mini" data-say="mision3">'+ic("speak")+' Escuchar el día</button></div>'+recDaily();
   h+=zone("z-idea",1,"bulb","La idea",'<p class="zidea">'+esc(m.i)+'</p><p class="mute">'+esc(m.por)+'</p>'+(m.frase?'<p class="zfrase">Vos escribiste en el Nivel 2: «'+esc(m.frase)+'»</p>':''));
   h+=zone("z-q",2,"quote","Qué decir hoy",'<p class="zq">«'+esc(m.decir)+'»</p><p class="mute" style="font-size:.9rem">Es una sugerencia. Decilo con tus palabras.</p>');
-  let lv3='<div class="lvls">';
-  NIV3.forEach(([k,l,txt])=>{const on=d.nivel===k;lv3+='<div class="lvl'+(on?" on":"")+'"><span class="ltag l-'+k+'">'+l+'</span><p>'+esc(txt)+'</p><button type="button" class="btn'+(on?" on":" ghost")+'" data-lvl="'+k+'">'+(on&&d.done?"Hecho":"Lo hice")+'</button></div>'});
-  h+=zone("z-do",3,"cam","Grabá a tu nivel",lv3+'</div>'+(tr===2?'<p class="note">Si te animás: mandáselo a 1 persona o publicalo. Vos elegís.</p>':'')+'<p class="mute" style="font-size:.9rem">Nadie ve tus videos. Vos elegís qué compartir.</p>');
+  const HR=n3Herr(n,m,d,tr);
+  let lv3=HR.html+'<div class="lvls">';
+  NIV3.forEach(([k,l])=>{const on=d.nivel===k;let txt=fTxt(HR.F[k],m);if(k==="pro"&&tr>0&&HR.f!=="gancho"&&HR.f!=="completo") txt+=" Empezá con un gancho.";lv3+='<div class="lvl'+(on?" on":"")+'"><span class="ltag l-'+k+'">'+l+'</span><p>'+esc(txt)+'</p><button type="button" class="btn'+(on?" on":" ghost")+'" data-lvl="'+k+'">'+(on&&d.done?"Hecho":"Lo hice")+'</button></div>'});
+  h+=zone("z-do",3,"cam","Tu herramienta de hoy",lv3+'</div><div class="foco soft"><span class="fk">'+ic("sun")+' Para tu vida</span><span>'+esc(HR.F.vida)+'</span></div>'+(tr===2?'<p class="note">Si te animás: mandáselo a 1 persona o publicalo. Vos elegís.</p>':'')+'<p class="mute" style="font-size:.9rem">Nadie ve tus videos. Vos elegís qué compartir.</p>');
   if(tr===0) h+=zone("z-reg",0,"bag","¿Qué vendí hoy sin darme cuenta?",'<input type="text" id="vendi" maxlength="160" value="'+esc(d.vendi||"")+'" placeholder="Ej: convencí a mi hijo de salir a caminar"><p class="mute" style="font-size:.9rem">Una idea, un plan, una opinión. Todo cuenta.</p>',"vendi");
   if(n===21){const mf=o.manifiesto||{};h+=zone("z-reg",0,"scroll","Tu manifiesto",'<p>Completá las 3 frases con tus palabras.</p>'+[["a","Yo vendo cuando..."],["b","Elijo mostrar..."],["c","Mi servicio habla de..."]].map(([k,l])=>'<label class="mute" for="mf_'+k+'">'+l+'</label><input type="text" id="mf_'+k+'" data-mf="'+k+'" maxlength="140" value="'+esc(mf[k]||"")+'">').join("")+'<div class="tools"><button type="button" class="mini" id="mfCopy">Copiar mi manifiesto</button></div>')}
   if(d.done&&n<21) h+='<div class="nextbox"><p class="zidea">Día '+n+' hecho.</p><p>'+esc(ANIMOS[n%ANIMOS.length])+'</p><button type="button" class="btn" id="goNext3">Ir al día '+(n+1)+'</button></div>';
