@@ -60,6 +60,23 @@ input[type=checkbox]{width:auto;transform:scale(1.3)}
 .video{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .status{min-height:1.4em;color:var(--gold2)}
+.prog{display:grid;gap:8px}
+.prog .barra{height:14px;background:#0f0c08;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.prog .barra i{display:block;height:100%;background:var(--gold)}
+.prog b{font-family:var(--display);font-size:2.4rem;color:var(--gold2);line-height:1}
+details.mes{border:1px solid var(--line);border-radius:6px;background:#120f0a}
+details.mes>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1.25rem;color:var(--cream)}
+details.mes>summary::-webkit-details-marker{display:none}
+details.mes>summary::before{content:"▸";color:var(--gold);margin-right:8px}
+details.mes[open]>summary::before{content:"▾"}
+details.mes .lista{padding:0 16px 14px;display:grid}
+.clase{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.clase .tt{cursor:pointer;display:grid;gap:2px}
+.clase .tt h3{font-size:1.2rem}
+.clase.hecha .tt h3{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--gold)}
+.chk{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;font-size:1.4rem;padding:0;display:grid;place-items:center}
+.chk.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.clase .abierta{grid-column:1/-1;display:grid;gap:10px}
 .banner{background:#2a1a08;border:1px solid var(--orange);color:var(--cream);border-radius:6px;padding:10px 14px;font-size:.92rem}
 a{color:var(--gold2)}
 </style>
@@ -129,7 +146,7 @@ function setLogin(t){$("loginStatus").textContent=t||""}
 /* Sesión propia: no comparte ni cierra la sesión del Reto en este teléfono. */
 const SB=supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{auth:{storageKey:"rcm-local-1pct",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let EMAIL="", MODE="miembro", PANEL="avisos", SIM="aldia", Q="", TEMA="", OPEN=null, EDIT=null;
-let D={clases:[],avisos:[],miembros:[],ajustes:{},compras:[]};
+let D={clases:[],avisos:[],miembros:[],ajustes:{},compras:[]}, VISTO=new Set(), UID="", MESES=new Set();
 
 /* ---------- Entrada ---------- */
 let loginEmail="";
@@ -156,7 +173,7 @@ async function verifyCode(){
   setLogin("");afterLogin(data.session);
 }
 async function afterLogin(session){
-  EMAIL=(session.user.email||"").toLowerCase();
+  EMAIL=(session.user.email||"").toLowerCase(); UID=session.user.id;
   const {data:adm,error}=await SB.rpc("soy_admin");
   $("login").hidden=true;
   if(error||!adm){$("noAdmin").hidden=false;$("app").hidden=true;return}
@@ -167,13 +184,15 @@ async function afterLogin(session){
 
 /* ---------- Datos ---------- */
 async function cargar(){
-  const [c,a,m,j,p]=await Promise.all([
+  const [c,a,m,j,p,v]=await Promise.all([
     SB.from("local_clases").select("*").order("fecha",{ascending:false,nullsFirst:false}),
     SB.from("local_avisos").select("*").order("cuando",{ascending:true,nullsFirst:false}),
     SB.from("local_miembros").select("*").order("pago_hasta",{ascending:false}),
     SB.from("local_ajustes").select("*"),
-    SB.from("compras").select("email,producto,estado,vence_at").like("producto","domingos%")
+    SB.from("compras").select("email,producto,estado,vence_at").like("producto","domingos%"),
+    SB.from("local_progreso").select("clase_id").eq("user_id",UID)
   ]);
+  VISTO=new Set((v.data||[]).map(r=>r.clase_id));
   if(c.error||a.error||m.error||j.error){setStatus("No se pudieron traer los datos. Probá de nuevo.");}
   D.clases=c.data||[];D.avisos=a.data||[];D.miembros=m.data||[];D.compras=p.data||[];
   D.ajustes={};(j.data||[]).forEach(r=>D.ajustes[r.clave]=r.valor||"");
@@ -218,28 +237,42 @@ function vistaMiembro(){
     });
   }
   h+='</section>';
-  // Clases
-  const temas=[...new Set(clases.map(c=>c.tema).filter(Boolean))].sort();
+  // Clases: avance, carpetas por mes y check al terminar
   const q=Q.toLowerCase();
-  const lista=clases.filter(c=>(!TEMA||c.tema===TEMA)&&(!q||(c.titulo+" "+(c.tema||"")+" "+(c.descripcion||"")).toLowerCase().includes(q)));
+  const lista=clases.filter(c=>!q||(c.titulo+" "+(c.tema||"")+" "+(c.descripcion||"")).toLowerCase().includes(q));
   h+='<section class="card"><h2>Clases</h2>';
   if(!clases.length){
-    h+='<div class="ph"><b>Faltan las clases</b><span>Acá van las clases de domingo.</span><span>Decime cuáles van y las cargo.</span></div>';
+    h+='<div class="ph"><b>Faltan las clases</b><span>Cargalas en Tu panel.</span></div>';
   }else{
-    h+='<label>Buscar<input id="q" value="'+esc(Q)+'" placeholder="Tema o palabra"></label>';
-    if(temas.length) h+='<div class="bar"><button class="tab '+(TEMA?"":"on")+'" data-tema="">Todas</button>'+temas.map(t=>'<button class="tab '+(TEMA===t?"on":"")+'" data-tema="'+esc(t)+'">'+esc(t)+'</button>').join("")+'</div>';
+    const vistas=clases.filter(c=>VISTO.has(c.id)).length, pct=Math.round(vistas*100/clases.length);
+    h+='<div class="prog"><div class="bar" style="justify-content:space-between"><b>'+pct+'%</b><span class="mute">'+vistas+' de '+clases.length+' clases vistas</span></div><div class="barra"><i style="width:'+pct+'%"></i></div></div>';
+    h+='<label>Buscar<input id="q" value="'+esc(Q)+'" placeholder="Palabra o tema"></label>';
     if(!lista.length) h+='<p class="mute">No hay clases con eso.</p>';
-    lista.forEach(c=>{
-      const open=OPEN===c.id, src=embed(c.video_url), link=safeUrl(c.video_url);
-      h+='<div class="item"><p class="eyebrow">'+esc(fFecha(c.fecha))+(c.tema?' · '+esc(c.tema):'')+'</p><h3>'+esc(c.titulo)+'</h3>'+
-        (c.descripcion?'<p class="mute">'+esc(c.descripcion)+'</p>':'');
-      if(open){
-        if(src) h+='<div class="video"><iframe src="'+esc(src)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
-        else if(link) h+='<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Ver la clase</a>';
-        else h+='<p class="mute">Esta clase todavía no tiene video.</p>';
-        h+='<button class="ghost" data-open="">Cerrar</button>';
-      }else h+='<button data-open="'+c.id+'">Ver la clase</button>';
-      h+='</div>';
+    const grupos=[];const idx={};
+    lista.slice().sort((x,y)=>(y.fecha||"").localeCompare(x.fecha||"")).forEach(c=>{
+      const k=(c.fecha||"sin-fecha").slice(0,7);
+      if(!(k in idx)){idx[k]=grupos.length;grupos.push({k,items:[]})}
+      grupos[idx[k]].items.push(c);
+    });
+    grupos.forEach(g=>{
+      const nombre=g.k==="sin-fecha"?"Sin fecha":new Date(g.k+"-01T00:00:00").toLocaleDateString("es-AR",{month:"long",year:"numeric"});
+      const hechas=g.items.filter(c=>VISTO.has(c.id)).length;
+      const abierto=q||MESES.has(g.k);
+      h+='<details class="mes" data-mes="'+esc(g.k)+'"'+(abierto?" open":"")+'><summary><span>'+esc(nombre)+'</span><span class="tag '+(hechas===g.items.length?"ok":"")+'">'+hechas+'/'+g.items.length+'</span></summary><div class="lista">';
+      g.items.slice().reverse().forEach(c=>{
+        const hecha=VISTO.has(c.id), open=OPEN===c.id, src=embed(c.video_url), link=safeUrl(c.video_url);
+        h+='<div class="clase'+(hecha?" hecha":"")+'"><div class="tt" data-open="'+(open?"":c.id)+'"><p class="eyebrow">'+esc(fFecha(c.fecha))+'</p><h3>'+esc(c.titulo)+'</h3></div>'+
+          '<button class="chk'+(hecha?" on":"")+'" data-visto="'+c.id+'" aria-label="'+(hecha?"Desmarcar":"Marcar como terminada")+'">✓</button>';
+        if(open){
+          h+='<div class="abierta">'+(c.descripcion?'<p class="mute">'+esc(c.descripcion)+'</p>':'');
+          if(src) h+='<div class="video"><iframe src="'+esc(src)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
+          if(link) h+='<a class="btn ghost" href="'+esc(link)+'" target="_blank" rel="noopener">Abrir en Drive</a>';
+          if(!link) h+='<p class="mute">Esta clase todavía no tiene video.</p>';
+          h+='<button data-visto="'+c.id+'">'+(hecha?"Desmarcar":"Terminé esta clase ✓")+'</button></div>';
+        }
+        h+='</div>';
+      });
+      h+='</div></details>';
     });
   }
   h+='</section>';
@@ -286,7 +319,7 @@ function panelAvisos(){
 }
 function panelClases(){
   const e=EDIT&&EDIT.t==="clase"?D.clases.find(c=>c.id===EDIT.id)||{}:{};
-  let h='<div class="ph"><b>Falta tu lista de clases</b><span>En "Meet Recordings" hay unas 23 clases de domingo.</span><span>Ahí también hay sesiones 1 a 1. Esas no entran nunca.</span><span>Decime cuáles van y las cargo.</span></div>';
+  let h='<p class="mute small">Las mentorías 1 a 1 nunca se cargan acá.</p>';
   h+='<section class="card gold"><h2>'+(e.id?"Editar clase":"Cargar una clase")+'</h2>'+
     '<label>Título<input id="cTitulo" value="'+esc(e.titulo)+'" placeholder="Semana 1: el punto de partida"></label>'+
     '<div class="grid2"><label>Fecha<input id="cFecha" type="date" value="'+esc(e.fecha)+'"></label>'+
@@ -368,13 +401,23 @@ async function borrar(t,id){
   run(SB.from(tabla).delete().eq(col,val),"Borrado.");
 }
 
+async function marcar(id){
+  const ya=VISTO.has(id);
+  if(ya) VISTO.delete(id); else VISTO.add(id);
+  render();
+  const r=ya?await SB.from("local_progreso").delete().eq("user_id",UID).eq("clase_id",id):await SB.from("local_progreso").insert({clase_id:id});
+  if(r.error){ if(ya) VISTO.add(id); else VISTO.delete(id); render(); setStatus("No se pudo guardar el check. Probá de nuevo."); }
+}
 /* ---------- Pintar y clics ---------- */
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===MODE));
   $("view").innerHTML='<div class="wrap">'+(MODE==="panel"?vistaPanel():vistaMiembro())+'</div>';
+  document.querySelectorAll("details.mes").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)MESES.add(d.dataset.mes);else MESES.delete(d.dataset.mes)}));
   const q=$("q");if(q){q.oninput=()=>{Q=q.value;const pos=q.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}}
 }
 document.addEventListener("click",e=>{
+  const tt=e.target.closest(".tt[data-open]");
+  if(tt){OPEN=tt.dataset.open?Number(tt.dataset.open):null;return render()}
   const t=e.target.closest("button");if(!t) return;
   const d=t.dataset;
   if(t.id==="sendCode") return sendCode();
@@ -388,6 +431,7 @@ document.addEventListener("click",e=>{
   if("open" in d){OPEN=d.open?Number(d.open):null;return render()}
   if(d.edit){const [k,...v]=d.edit.split(":");const id=v.join(":");EDIT={t:k,id:k==="miembro"?id:Number(id)};render();window.scrollTo({top:0,behavior:"smooth"});return}
   if(d.del){const [k,...v]=d.del.split(":");return borrar(k,v.join(":"))}
+  if(d.visto) return marcar(Number(d.visto));
   if(d.act==="cancelar"){EDIT=null;return render()}
   if(d.act==="guardarAviso") return guardarAviso();
   if(d.act==="guardarClase") return guardarClase();
