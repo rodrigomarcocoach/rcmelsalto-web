@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.7;letter-spacing:.01em;word-spacing:.08em;
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:19px;line-height:1.7;letter-spacing:.01em;word-spacing:.08em;
   padding:max(18px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 90px max(16px,env(safe-area-inset-left,0px))}
 .wrap{max-width:720px;margin:0 auto;display:grid;gap:22px}
 h1,h2,h3,p{margin:0}
@@ -34,14 +34,14 @@ h3{font-size:1.35rem;font-weight:700;color:var(--gold2)}
 .small{font-size:.88rem}
 header{display:grid;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tab{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.05rem;background:transparent;color:var(--mute);border:1px solid var(--line);padding:8px 14px;border-radius:3px;cursor:pointer}
+.tab{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.05rem;background:transparent;color:var(--mute);border:1px solid var(--line);padding:8px 14px;border-radius:2px;cursor:pointer}
 .tab.on{color:var(--ink);background:var(--gold);border-color:var(--gold)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);padding:22px;display:grid;gap:16px;min-width:0}
 .card.gold{border-color:var(--gold)}
 .ph{border:1px dashed var(--orange);border-radius:6px;padding:16px;display:grid;gap:6px;color:var(--cream)}
 .ph b{color:var(--orange);font-family:var(--display);letter-spacing:.1em;text-transform:uppercase}
-button,.btn{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.1rem;background:var(--gold);color:var(--ink);border:0;border-radius:3px;padding:12px 18px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
-button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+button,.btn{font:inherit;font-weight:700;background:var(--gold);color:var(--ink);border:2px solid var(--gold);border-radius:2px;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border-color:var(--gold)}
 button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
 button:disabled{opacity:.5}
 label{display:grid;gap:4px;font-size:.92rem;color:var(--mute)}
@@ -64,7 +64,7 @@ input[type=checkbox]{width:auto;transform:scale(1.3)}
 .prog .barra{height:14px;background:#0f0c08;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .prog .barra i{display:block;height:100%;background:var(--gold)}
 .prog b{font-family:var(--display);font-size:2.4rem;color:var(--gold2);line-height:1}
-details.mes{border:1px solid var(--line);border-radius:6px;background:#120f0a}
+details.mes{border:1px solid var(--line);background:#120f0a}
 details.mes>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1.25rem;color:var(--cream)}
 details.mes>summary::-webkit-details-marker{display:none}
 details.mes>summary::before{content:"▸";color:var(--gold);margin-right:8px}
@@ -74,22 +74,30 @@ details.mes .lista{padding:0 16px 14px;display:grid}
 .clase .tt{cursor:pointer;display:grid;gap:2px}
 .clase .tt h3{font-size:1.2rem}
 .clase.hecha .tt h3{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--gold)}
-.chk{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;font-size:1.4rem;padding:0;display:grid;place-items:center}
+.chk{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:transparent;font-size:1.4rem;padding:0;display:grid;place-items:center}
 .chk.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .clase .abierta{grid-column:1/-1;display:grid;gap:10px}
 .banner{background:#2a1a08;border:1px solid var(--orange);color:var(--cream);border-radius:6px;padding:10px 14px;font-size:.92rem}
 a{color:var(--gold2)}
+.apps{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gold);border-radius:999px;overflow:hidden;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;background:var(--bg)}
+.apps a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1.05rem;text-align:center;padding:10px 8px;text-decoration:none;color:var(--gold2)}
+.apps a.on{background:var(--gold);color:var(--ink)}
+.marca{display:flex;gap:14px;align-items:center}
+.marca img{width:56px;height:56px;border-radius:50%}
+.video .tapa{position:absolute;top:0;right:0;width:72px;height:64px;z-index:2}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <nav class="apps" aria-label="Cambiar de app"><a class="on" aria-current="page">Domingos del 1%</a><a href="/reto/">Venta Consciente</a></nav>
+
   <div class="banner">Versión de creador. Solo la ves vos. La app del Reto no cambia.</div>
 
   <!-- Entrada -->
   <section id="login" class="card" hidden>
-    <p class="eyebrow">Domingos del 1%</p>
-    <h1>Entrá</h1>
+    <div class="marca"><img src="/assets/logo-rcm-96.png" alt="Método RCM"><div><p class="eyebrow">Rodrigo Marco · método RCM</p><h1>Domingos <span style="color:var(--gold)">del 1%</span></h1></div></div>
+    <p>Entrás con el mismo mail que usás en Venta Consciente.</p>
     <div id="stepEmail" class="card" style="border:0;padding:0">
       <p>Poné tu mail. Te llega un código.</p>
       <label>Tu mail<input id="email" type="email" autocomplete="email" inputmode="email"></label>
@@ -117,8 +125,8 @@ a{color:var(--gold2)}
   <section id="app" hidden>
     <div class="wrap">
       <header>
-        <p class="eyebrow">Domingos del 1% · Método RCM</p>
-        <h1 id="hola">Hola</h1>
+        <div class="marca"><img src="/assets/logo-rcm-96.png" alt="Método RCM"><div><p class="eyebrow">Rodrigo Marco · método RCM</p><h1>Domingos <span style="color:var(--gold)">del 1%</span></h1></div></div>
+        <p class="mute" id="hola">Clases, avisos y tu avance.</p>
         <div class="bar">
           <button class="tab on" data-mode="miembro">Así lo ve un miembro</button>
           <button class="tab" data-mode="panel">Tu panel</button>
@@ -143,8 +151,8 @@ const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.h
 function setStatus(t){$("status").textContent=t||""}
 function setLogin(t){$("loginStatus").textContent=t||""}
 
-/* Sesión propia: no comparte ni cierra la sesión del Reto en este teléfono. */
-const SB=supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{auth:{storageKey:"rcm-local-1pct",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+/* Misma sesión que Venta Consciente: entrás una vez y pasás de una app a la otra sin volver a poner el código. */
+const SB=supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 let EMAIL="", MODE="miembro", PANEL="avisos", SIM="aldia", Q="", TEMA="", OPEN=null, EDIT=null;
 let D={clases:[],avisos:[],miembros:[],ajustes:{},compras:[]}, VISTO=new Set(), UID="", MESES=new Set();
 
@@ -178,7 +186,7 @@ async function afterLogin(session){
   $("login").hidden=true;
   if(error||!adm){$("noAdmin").hidden=false;$("app").hidden=true;return}
   $("app").hidden=false;
-  $("hola").textContent="Hola, Rodrigo";
+  
   await cargar();render();
 }
 
@@ -265,9 +273,8 @@ function vistaMiembro(){
           '<button class="chk'+(hecha?" on":"")+'" data-visto="'+c.id+'" aria-label="'+(hecha?"Desmarcar":"Marcar como terminada")+'">✓</button>';
         if(open){
           h+='<div class="abierta">'+(c.descripcion?'<p class="mute">'+esc(c.descripcion)+'</p>':'');
-          if(src) h+='<div class="video"><iframe src="'+esc(src)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
-          if(link) h+='<a class="btn ghost" href="'+esc(link)+'" target="_blank" rel="noopener">Abrir en Drive</a>';
-          if(!link) h+='<p class="mute">Esta clase todavía no tiene video.</p>';
+          if(src) h+='<div class="video"><iframe src="'+esc(src)+'" allow="autoplay; fullscreen" allowfullscreen></iframe><div class="tapa" aria-hidden="true"></div></div>';
+          else h+='<p class="mute">Esta clase todavía no tiene video.</p>';
           h+='<button data-visto="'+c.id+'">'+(hecha?"Desmarcar":"Terminé esta clase ✓")+'</button></div>';
         }
         h+='</div>';
@@ -278,7 +285,7 @@ function vistaMiembro(){
   h+='</section>';
   // Venta Consciente
   h+='<section class="card"><h2>Venta Consciente</h2><p>La app del Reto de 21 días.</p><p class="mute small">Entrás con el mismo mail.</p>'+
-     '<a class="btn" href="'+CONFIG.retoUrl+'" target="_blank" rel="noopener">Instalar Venta Consciente</a></section>';
+     '<a class="btn" href="'+CONFIG.retoUrl+'">Ir a Venta Consciente</a></section>';
   return h;
 }
 function renovar(){
