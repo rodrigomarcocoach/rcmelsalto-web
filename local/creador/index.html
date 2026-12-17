@@ -227,8 +227,10 @@ function vistaMiembro(){
   const avisos=D.avisos.filter(a=>a.publicado);
   let h='<div class="card"><p class="small mute">Probá cómo se ve:</p><div class="bar">'+
     '<button class="tab '+(SIM==="aldia"?"on":"")+'" data-sim="aldia">Cuota al día</button>'+
+    '<button class="tab '+(SIM==="pronto"?"on":"")+'" data-sim="pronto">Vence pronto</button>'+
     '<button class="tab '+(SIM==="vencida"?"on":"")+'" data-sim="vencida">Cuota vencida</button></div></div>';
   if(SIM==="vencida") return h+renovar();
+  if(SIM==="pronto"){const d=new Date();d.setDate(d.getDate()+5);h+=avisoVence(d.toISOString().slice(0,10))}
   // Avisos arriba de todo
   h+='<section class="card gold"><h2>Avisos</h2>';
   if(!avisos.length) h+='<p class="mute">Todavía no hay avisos publicados.</p><p class="mute small">Cargalos en Tu panel.</p>';
@@ -287,6 +289,13 @@ function vistaMiembro(){
   h+='<section class="card"><h2>Venta Consciente</h2><p>La app del Reto de 21 días.</p><p class="mute small">Entrás con el mismo mail.</p>'+
      '<a class="btn" href="'+CONFIG.retoUrl+'">Ir a Venta Consciente</a></section>';
   return h;
+}
+/* Aviso de renovación: aparece desde 7 días antes de que venza la cuota. */
+function avisoVence(hasta){
+  const pt=D.ajustes.precio_tri, lt=safeUrl(D.ajustes.link_tri), lm=safeUrl(D.ajustes.link_mes);
+  return '<section class="card gold"><h3>Tu cuota vence el '+esc(fFecha(hasta))+'</h3><p>Renovala para no perder tu lugar.</p><p class="mute small">Si renovás antes, no perdés días: se suma desde tu vencimiento.</p><div class="bar">'+
+    (lt?'<a class="btn" href="'+esc(lt)+'" target="_blank" rel="noopener">Renovar 3 meses'+(pt?' · '+esc(pt):'')+'</a>':'')+
+    (lm?'<a class="btn ghost" href="'+esc(lm)+'" target="_blank" rel="noopener">Renovar 1 mes</a>':'')+'</div></section>';
 }
 function renovar(){
   const pm=D.ajustes.precio_mes, pt=D.ajustes.precio_tri, lm=safeUrl(D.ajustes.link_mes), lt=safeUrl(D.ajustes.link_tri);
