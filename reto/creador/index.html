@@ -378,8 +378,6 @@ body.tuton .helpbtn{z-index:71}
 <body>
 
 <div class="wrap">
-  <style>.apps{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gold);border-radius:999px;overflow:hidden;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;background:var(--bg)}.apps a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1.05rem;text-align:center;padding:10px 8px;text-decoration:none;color:var(--gold2)}.apps a.on{background:var(--gold);color:var(--ink)}</style>
-  <nav class="apps" aria-label="Cambiar de app"><a href="/local/creador/">Domingos del 1%</a><a class="on" aria-current="page">Venta Consciente</a></nav>
   <header>
     <p class="eyebrow">Rodrigo Marco · método RCM</p>
     <h1>Reto <span style="color:var(--gold)">venta consciente</span></h1>
@@ -991,6 +989,7 @@ function needAccion(){
 }
 function waLink(txt){return "https://wa.me/"+ESCALERA.wa+"?text="+encodeURIComponent(txt)}
 function refLink(){return "https://rcmelsalto.com/reto/?ref="+MI_REF}
+let DOM_OK=false;
 function paso(n,ico,titulo,estado,desc,cta){
   const lk=estado==="lock";
   return '<div class="week" style="'+(estado==="ok"?"border-color:var(--gold)":"")+'"><b><span class="znum" style="display:inline-grid;margin-right:8px;color:var(--gold)">'+n+'</span>'+esc(titulo)+(lk?' <span style="color:var(--gold);margin-left:6px" title="Bloqueado">'+ic("lock")+'</span>':'')+'</b><span>'+desc+'</span>'+(cta?'<div class="btns" style="margin-top:6px">'+cta+'</div>':'')+'</div>';
@@ -1002,7 +1001,8 @@ function renderCamino(){
   h+=paso(2,"🔓","Nivel 2 · Afinar tu hábito",n2ok?"ok":"lock", n2ok?"Abierto: 21 misiones armadas con tus trabas.":(n1fin?"Se abre por USD 17.":"Se habilita cuando terminás el Nivel 1."), n2ok?'<button type="button" class="btn ghost" data-v="n2">Ir al Nivel 2</button>':(n1fin?'<button type="button" class="btn" data-v="n2">Ver cómo abrirlo</button>':''));
   const n3ok=n3Open(), n3fin=!!(state.n3.days&&state.n3.days[21]&&state.n3.days[21].done);
   h+=paso(3,n3ok?"🎬":"🔒","Nivel 3 · Vender con naturalidad",n3ok?"ok":"lock", n3fin?"Terminado. Tu manifiesto ya está escrito.":(n3ok?"Abierto: 21 días con la cámara, a tu ritmo.":"21 días para mostrarte con naturalidad. USD 17, incluye el Nivel 2."), '<button type="button" class="btn ghost" data-v="n3">'+(n3ok?"Ir al Nivel 3":"Ver el Nivel 3")+'</button>');
-  h+=paso(4,"☀️","Domingos del 1% · comunidad","lock", "Encuentros de los domingos y todas las clases grabadas. 1 mes "+dom.mes.precio+" · 3 meses "+dom.tri.precio+".", dom.activo?'<a class="btn" href="'+dom.mes.link+'" target="_blank" rel="noopener" style="text-decoration:none">1 mes</a><a class="btn ghost" href="'+dom.tri.link+'" target="_blank" rel="noopener" style="text-decoration:none">3 meses</a>':'<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero sumarme a Domingos del 1%."))+'" target="_blank" rel="noopener" style="text-decoration:none">Quiero sumarme</a>');
+  h+=DOM_OK?paso(4,"☀️","Domingos del 1% · comunidad","ok","Ya sos parte. Ahí están los encuentros, los avisos y todas las clases grabadas.",'<a class="btn" href="/local/" style="text-decoration:none">Entrar a las clases</a>')
+    :paso(4,"☀️","Domingos del 1% · comunidad","lock", "Encuentros de los domingos y todas las clases grabadas. 1 mes "+dom.mes.precio+" · 3 meses "+dom.tri.precio+".", (dom.activo?'<a class="btn" href="'+dom.mes.link+'" target="_blank" rel="noopener" style="text-decoration:none">1 mes</a><a class="btn ghost" href="'+dom.tri.link+'" target="_blank" rel="noopener" style="text-decoration:none">3 meses</a>':'<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero sumarme a Domingos del 1%."))+'" target="_blank" rel="noopener" style="text-decoration:none">Quiero sumarme</a>')+'<a class="btn ghost" href="/local/" style="text-decoration:none">Ya soy miembro</a>');
   h+=paso(5,"🎓","Mentoría 1 a 1","", "4 encuentros con Rodrigo, a tu medida. "+ESCALERA.mentoria.precio+". También hay un encuentro suelto de "+ESCALERA.encuentro.precio+".", '<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero saber más de la mentoría 1 a 1."))+'" target="_blank" rel="noopener" style="text-decoration:none">Hablar con Rodrigo</a>');
   if(eventoActivo()) h+='<div class="block" style="margin-bottom:14px"><p class="k">Próximo evento</p>'+eventoCard(false)+'</div>';
   h+=paso(6,"🏕️","Retiros y eventos presenciales","", eventoActivo()?"Encuentros en persona para vivir el método con otras personas. El próximo: "+EVENTO.cuando+", en Santa Rosa.":"Encuentros en persona para vivir el método con otras personas. Próximamente.", '<a class="btn ghost" href="'+esc(waLink("Hola Rodrigo, quiero enterarme de los retiros y eventos presenciales."))+'" target="_blank" rel="noopener" style="text-decoration:none">Avisame</a>');
@@ -2086,6 +2086,7 @@ async function verifyCode(){
   setStatus(""); await afterLogin(data.session);
 }
 async function afterLogin(session){
+  try{SB.rpc("local_tengo_acceso").then(r=>{const v=!!(r&&r.data);if(v!==DOM_OK){DOM_OK=v;try{render()}catch(e){}}},()=>{})}catch(e){}
   SESSION=session; EMAIL=(session.user.email||"").toLowerCase();
   let nombreLocal=""; try{nombreLocal=localStorage.getItem(KEY+"-nombre")||""}catch(e){}
   const {data:row}=await SB.from("participantes").select("nombre,state,updated_at").eq("user_id",session.user.id).maybeSingle();
