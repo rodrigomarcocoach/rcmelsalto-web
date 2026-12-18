@@ -364,6 +364,15 @@ body.tuton .helpbtn{z-index:71}
 .block .evcard{grid-template-columns:1fr;margin:0}
 .block .evcard img{width:100%;max-width:420px}
 @media (max-width:360px){.evcard{grid-template-columns:1fr}.evcard img{width:100%}}
+
+.camsel{display:grid;gap:8px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid rgba(226,186,96,.25)}
+.camsel .ek{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#F4CD62}
+.idrow{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(244,205,98,.3);border-radius:10px}
+.idrow span{flex:1}
+.idrow .btn{padding:8px 14px;font-size:.9rem;white-space:nowrap}
+.idrow.hoy{border-color:#F4CD62;background:rgba(244,205,98,.08)}
+.idst{font-size:.85rem;color:var(--zmute,#d6cdba);white-space:nowrap}
+.idst.on{color:#F4CD62;font-weight:700}
 </style>
 </head>
 <body>
@@ -481,7 +490,7 @@ const CONFIG={
 };
 const ESCALERA={
   wa:"5492915724766",
-  domingos:{activo:true,mes:{precio:"$65.000",link:"https://domingos-del-1.impultienda.ar/o/domingos-1-mes"},tri:{precio:"$130.000",link:"https://domingos-del-1.impultienda.ar/o/domingos-3-meses"}},
+  domingos:{activo:true,mes:{precio:"$65.000",link:"https://domingos-del-1.impultienda.ar/o/domingos-1-mes"},tri:{precio:"$120.000",link:"https://domingos-del-1.impultienda.ar/o/domingos-3-meses"}},
   mentoria:{precio:"$230.000"}, encuentro:{precio:"$80.000"}
 };
 const REGALOS=[
@@ -1197,7 +1206,7 @@ function sayText(k){
   if(k==="cierre"){const r=state.cierre&&state.cierre.resumen;if(!r) return "¡Lo lograste! Terminaste el reto.";return r.titulo+". "+r.reconocimiento+" Lo que aprendiste: "+(r.aprendizajes||[]).join(" ")+" Tu plan: "+(r.plan||[]).map((p,i)=>"Semana "+(i+1)+": "+p.practica).join(" ")+" "+(r.frase||"")}
   if(k==="dt"&&dt&&dt.res){return dt.res.reconocer+" Tu paso: "+dt.res.paso+" "+(dt.res.frase||"")}
   if(k==="avance") return avanceTexto();
-  if(k==="mision3"){const m=n3Days()[sel.n3-1];return m.t+". "+m.i+" Qué decir hoy: "+m.decir+" Mini: solo te mirás con la cámara prendida. Medio: tu voz o tus manos. Pro: te grabás."}
+  if(k==="mision3"){const n=sel.n3||1,m=n3Days()[n-1],tr=Math.floor((n-1)/7);return m.t+". "+m.i+" Qué decir hoy: "+m.decir+" Mini: "+n3Nivel("mini",n,tr)+" Medio: "+n3Nivel("medio",n,tr)+" Pro, "+PRO3[n3Func(n)].l+": "+n3Nivel("pro",n,tr)}
   if(k==="mision"){const m=state.n2.misiones[sel.n2-1];return m.t+". "+m.por+" Mini: "+(m.mini||m.p)+" Medio: "+(m.medio||m.p)+" Pro: "+m.pro}
   if(k==="plan"){const P=planData();if(!P||!state.plan)return "";const n=planDay(),p=P.sem[Math.min(3,Math.floor((n-1)/7))];return "Hoy, día "+n+". "+p.foco+". "+p.practica+" "+ANIMOS[n%ANIMOS.length]}
   return "";
@@ -1280,6 +1289,7 @@ function iaBase(){
       (p.hab?" Mi hábito de venta: "+p.hab+".":"")+(p.traba?" Lo que me frenaba: "+p.traba+".":"")+
       "\nHoy es el día "+n+" de 21: “"+m.t+"”. Idea del día: "+m.i+"\nLa frase que quiero decir en cámara: “"+m.decir+"”"+
       (lvl?"\nMi nivel de hoy: "+({mini:"prendo la cámara sin grabar y me miro",medio:"grabo solo mi voz o mis manos",pro:"me grabo de frente"})[lvl]+".":"\nNiveles posibles: mirarme con la cámara sin grabar, grabar solo voz o manos, o grabarme de frente.")+
+      (function(){const P=PRO3[n3Func(n)],idh=ideaDeHoy(n);return (idh?"\nMi idea para hoy: "+idh.t+".":"")+"\nNiveles: mini es perder la vergüenza a la cámara, sin juzgarme; medio es ganar naturalidad hablando, sin estructura; pro es estrategia para redes. Herramienta pro de hoy: "+P.l+". Hablame simple, sin palabras técnicas en inglés. Quiero que se vuelva parte de mi forma natural de hablar."})()+
       (a?"\nLo que escribí hoy: “"+a.slice(0,400)+"”":"");
   }
   if(view==="n2"){
@@ -1581,6 +1591,79 @@ function renderN3Setup(){
   $("cierre").innerHTML=h;
 }
 function manifiestoTxt(){const m=state.n3.manifiesto||{};return "Mi manifiesto · Vender con naturalidad\n\nYo vendo cuando "+(m.a||"...")+"\nElijo mostrar "+(m.b||"...")+"\nMi servicio habla de "+(m.c||"...")+"\n\nUn 1% por día. · Método RCM"}
+
+/* ---- Nivel 3: herramientas de retención, formadas día a día ---- */
+const FUNC3={
+ pregunta:{l:"Pregunta",q:"Una pregunta que la otra persona se responde por dentro.",ej:"¿Te pasó alguna vez que…?",
+  mini:"Escribí 2 preguntas sobre el tema de hoy. Elegí la que te harías a vos.",medio:"Grabá tu voz: tu pregunta y después la frase del día. Hasta 20 segundos.",pro:"De frente: arrancá con tu pregunta, contá tu idea y cerrá con una frase. 30 a 60 segundos.",
+  vida:"Hoy, en una charla, antes de explicar, preguntá."},
+ gancho:{l:"Gancho",q:"La primera frase. La que hace que alguien se quede.",ej:"Esto me hubiera ahorrado años…",
+  mini:"Escribí 3 primeras frases distintas sobre el tema de hoy. Elegí la que más te frenaría a vos.",medio:"Grabá tu voz: gancho en los primeros 3 segundos, después la frase del día.",pro:"De frente: gancho en 3 segundos, tu idea y un cierre. 30 a 60 segundos.",
+  vida:"Hoy, cuando cuentes algo, empezá por lo más interesante."},
+ promesa:{l:"Promesa",q:"Decí qué se lleva la persona si se queda hasta el final.",ej:"En 30 segundos te cuento cómo…",
+  mini:"Completá en 1 frase: «Si te quedás, te llevás…».",medio:"Grabá tu voz: tu promesa y después cumplila con la frase del día.",pro:"De frente: promesa al principio, cumplila en el medio y cerrá. 30 a 60 segundos.",
+  vida:"Hoy, antes de contar algo, decí qué se va a llevar el otro."},
+ dolor:{l:"Tocar un dolor",q:"Nombrá lo que le pasa a tu persona, con sus palabras. Sin dramatizar.",ej:"Si sentís que… y no sabés por dónde empezar…",
+  mini:"Escribí el problema de tu persona como lo diría ella, en 1 frase.",medio:"Grabá tu voz: nombrá ese dolor y decí «a mí también me pasó».",pro:"De frente: el dolor, lo que viviste vos y lo que cambió. 30 a 60 segundos.",
+  vida:"Hoy, escuchá cómo nombra alguien su problema y repetí sus palabras."},
+ resolucion:{l:"Resolución",q:"Mostrá un paso simple que alivia ese dolor. Uno solo.",ej:"Lo que me funcionó fue esto:…",
+  mini:"Escribí 1 paso simple que ayude a tu persona hoy.",medio:"Grabá tu voz o tus manos mostrando ese paso.",pro:"De frente: el problema en 1 frase, el paso y cómo se siente después. 30 a 60 segundos.",
+  vida:"Hoy, si alguien te cuenta un problema, ofrecé un solo paso simple."},
+ cta:{l:"Llamado a la acción",q:"Una sola acción, clara y fácil de hacer.",ej:"Si te sirvió, escribime «quiero» y te cuento.",
+  mini:"Escribí tu llamado a la acción en 1 frase. Una sola acción.",medio:"Grabá tu voz: la frase del día y cerrá con tu llamado.",pro:"De frente: tu idea y un llamado claro al final. Decilo con calma. 30 a 60 segundos.",
+  vida:"Hoy, terminá una charla con una propuesta clara."},
+ historia:{l:"Historia",q:"Principio, desarrollo y desenlace. Antes, lo que pasó y hoy.",ej:"Antes… Un día pasó… Hoy…",
+  mini:"Escribí 3 frases: antes, lo que pasó y hoy.",medio:"Grabá tu voz contando esas 3 partes. Hasta 30 segundos.",pro:"De frente: principio, desarrollo y desenlace, con un gancho al empezar. 30 a 60 segundos.",
+  vida:"Hoy, contá algo de tu día en 3 frases: principio, desarrollo y final."},
+ completo:{l:"Guion completo",q:"Gancho, dolor, resolución y llamado. Todo junto, con tus palabras.",ej:"¿Te pasa…? Me pasaba igual. Hice esto… Si querés, te cuento.",
+  mini:"Escribí 4 frases: gancho, dolor, resolución y llamado.",medio:"Grabá tu voz con esas 4 frases. Hasta 40 segundos.",pro:"De frente, sin leer: las 4 partes con tus palabras. 30 a 60 segundos.",
+  vida:"Hoy, contá algo en 30 segundos: qué pasa, qué lo resuelve y qué hacer."}
+};
+/* Nivel 3: Mini = desde cero, sin juzgarte · Medio = ganar naturalidad · Pro = estrategia para redes con venta consciente. */
+const N3LV={mini:"Desde cero · sin juzgarte",medio:"Ganar naturalidad",pro:"Estrategia para redes"};
+const MINI3=["Prendé la cámara frontal y mirate 30 segundos, sin grabar. Respirá y decí la frase del día en voz baja.","Grabá solo tu voz diciendo la frase del día. No hace falta escucharla.","Grabate 15 segundos diciendo la frase del día. Miralo una vez y decí en voz alta 1 cosa que hiciste bien."];
+const MEDIO3=["Grabá 30 segundos contando algo de tu día, como si le hablaras a un amigo. No se publica.","Elegí una foto o un video de tu trabajo en tu galería: un cliente, tu proceso o un resultado. Grabate contando qué pasó ahí. Hasta 1 minuto.","Grabá 1 minuto hablando del tema de hoy, con tus palabras. Mandáselo a 1 persona de confianza."];
+const PRO3={
+ pregunta:{l:"Empezar con una pregunta",hace:"Grabá un video corto que empiece con una pregunta sobre el tema de hoy y respondela con tus palabras.",dato:"Una pregunta al inicio hace que la persona piense su respuesta y se quede."},
+ gancho:{l:"La primera frase que atrapa",hace:"Escribí 3 primeras frases para tu video. Elegí la mejor y grabá empezando con ella.",dato:"En redes, la gente decide en los primeros 3 segundos si se queda."},
+ promesa:{l:"Prometer y cumplir",hace:"Empezá diciendo qué se lleva quien mire hasta el final, y cumplilo.",dato:"Si saben qué se llevan, miran hasta el final."},
+ historia:{l:"Contar una historia",hace:"Contá algo real en 3 partes: cómo era antes, qué pasó y cómo es hoy.",dato:"Las historias se miran completas."},
+ dolor:{l:"Nombrar lo que le pasa al otro",hace:"Empezá nombrando un problema de tu persona, con las palabras que ella usaría.",dato:"Cuando alguien se siente nombrado, se queda y comenta."},
+ resolucion:{l:"Dar un paso simple",hace:"Mostrá un solo paso que ayude con ese problema: con tus manos, tu pantalla o tu voz.",dato:"Un video que sirve se guarda y se comparte."},
+ cta:{l:"Invitar a la acción",hace:"Terminá tu video con una sola invitación clara: comentar una palabra o escribirte.",dato:"Una sola invitación funciona mejor que tres."},
+ completo:{l:"Tu video completo",hace:"Grabá todo junto: la primera frase que atrapa, el problema, el paso que lo resuelve y la invitación.",dato:"Es la forma de los videos que más se comparten."}
+};
+const PRO3_TR=[" Hasta 45 segundos."," Cuidá los primeros 3 segundos."," Al final, ofrecé lo tuyo con calma: qué es y cómo pedirlo."];
+const FUNC3_DIA=["pregunta","gancho","promesa","historia","pregunta","dolor","historia","resolucion","pregunta","historia","dolor","historia","dolor","promesa","gancho","cta","cta","historia","completo","cta","completo"];
+function n3Func(n){return FUNC3_DIA[n-1]||"gancho"}
+function fTxt(t){return t}
+function n3Nivel(k,n,tr){
+  if(k==="mini") return MINI3[tr];
+  if(k==="medio"){const idh=ideaDeHoy(n);return idh?"Hablá 1 minuto de tu idea: «"+idh.t+"». Como si le hablaras a un amigo.":MEDIO3[tr]}
+  const P=PRO3[n3Func(n)];return P.hace+PRO3_TR[tr];
+}
+/* Tus ideas para grabar: una lista simple. */
+function ideasDe(){state.n3.ideas=state.n3.ideas||[];return state.n3.ideas}
+function ideaDeHoy(n){return ideasDe().find(x=>x.dia===n)||null}
+function ideasZone(n){
+  const I=ideasDe();
+  let h='<p>¿Se te ocurrió algo para contar? Anotalo y tocá Guardar. Aparece acá abajo, en tu lista.</p><input type="text" id="ideaTxt" maxlength="140" placeholder="Ej.: por qué empecé con lo que hago"><div class="btns"><button type="button" class="btn" id="ideaAdd">Guardar</button></div>';
+  if(I.length){
+    h+='<p class="k" style="margin-top:6px">Tu lista · '+I.length+(I.length>1?" ideas":" idea")+'</p><div style="display:grid;gap:8px">';
+    I.map((x,i)=>[x,i]).reverse().forEach(([x,i])=>{
+      const est=x.dia===n?'<span class="idst on">Hoy · en tu nivel Medio</span>':x.dia?'<span class="idst">✓ Día '+x.dia+'</span>':'<button type="button" class="btn ghost" data-iduse="'+i+'">Grabar hoy</button>';
+      h+='<div class="idrow'+(x.dia===n?" hoy":"")+'"><span>'+esc(x.t)+'</span>'+est+'</div>';
+    });
+    h+='</div><p class="mute" style="font-size:.88rem">Al tocar <b>Grabar hoy</b>, la idea pasa a tu nivel Medio de hoy, más arriba. La IA de hoy también la usa.</p>';
+  }
+  return zone("z-reg",0,"bulb","Tus ideas para grabar",h);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("#ideaAdd,[data-iduse]"); if(!t||view!=="n3") return;
+  const n=sel.n3||n3Next();
+  if(t.id==="ideaAdd"){const v=(($("ideaTxt")||{}).value||"").trim();if(!v){setStatus("Escribí la idea en pocas palabras.");return}ideasDe().push({t:v,at:hoyYmd()});ev("n3_idea",{},n);save();render();setStatus("Guardada en tu lista.");return}
+  if(t.dataset.iduse){ideasDe().forEach(x=>{if(x.dia===n) delete x.dia});const x=ideasDe()[+t.dataset.iduse];if(x){x.dia=n;ev("n3_idea_usada",{},n);save();render();setStatus("Listo: tu idea está en el nivel Medio de hoy.");const z=document.querySelector(".lvl .l-medio");if(z) z.closest(".lvl").scrollIntoView({behavior:"smooth",block:"center"})}return}
+});
 function renderN3(){
   const o=state.n3, D=n3Days(), n=sel.n3||n3Next(), m=D[n-1], d=o.days[n]||{}, tr=Math.floor((n-1)/7);
   const hechos=doneCount(o), pros=Object.values(o.days).filter(x=>x.done&&x.nivel==="pro").length;
@@ -1594,9 +1677,11 @@ function renderN3(){
   h+='<div class="tools"><button type="button" class="mini" data-say="mision3">'+ic("speak")+' Escuchar el día</button></div>'+recDaily();
   h+=zone("z-idea",1,"bulb","La idea",'<p class="zidea">'+esc(m.i)+'</p><p class="mute">'+esc(m.por)+'</p>'+(m.frase?'<p class="zfrase">Vos escribiste en el Nivel 2: «'+esc(m.frase)+'»</p>':''));
   h+=zone("z-q",2,"quote","Qué decir hoy",'<p class="zq">«'+esc(m.decir)+'»</p><p class="mute" style="font-size:.9rem">Es una sugerencia. Decilo con tus palabras.</p>');
-  let lv3='<div class="lvls">';
-  NIV3.forEach(([k,l,txt])=>{const on=d.nivel===k;lv3+='<div class="lvl'+(on?" on":"")+'"><span class="ltag l-'+k+'">'+l+'</span><p>'+esc(txt)+'</p><button type="button" class="btn'+(on?" on":" ghost")+'" data-lvl="'+k+'">'+(on&&d.done?"Hecho":"Lo hice")+'</button></div>'});
+  const P3=PRO3[n3Func(n)];
+  let lv3='<p class="mute" style="font-size:.92rem">Elegí el nivel que te quede cómodo hoy. Podés cambiar cada día.</p><div class="lvls">';
+  NIV3.forEach(([k,l])=>{const on=d.nivel===k;lv3+='<div class="lvl'+(on?" on":"")+'"><span class="ltag l-'+k+'">'+l+'</span><p class="mute" style="font-size:.85rem;letter-spacing:.06em">'+N3LV[k]+'</p>'+(k==="pro"?'<p style="color:#F4CD62;font-weight:700">'+esc(P3.l)+'</p>':'')+'<p>'+esc(n3Nivel(k,n,tr))+'</p>'+(k==="pro"?'<p class="mute" style="font-size:.88rem">Por qué funciona: '+esc(P3.dato)+'</p>':'')+'<button type="button" class="btn'+(on?" on":" ghost")+'" data-lvl="'+k+'">'+(on&&d.done?"Hecho":"Lo hice")+'</button></div>'});
   h+=zone("z-do",3,"cam","Grabá a tu nivel",lv3+'</div>'+(tr===2?'<p class="note">Si te animás: mandáselo a 1 persona o publicalo. Vos elegís.</p>':'')+'<p class="mute" style="font-size:.9rem">Nadie ve tus videos. Vos elegís qué compartir.</p>');
+  h+=ideasZone(n);
   if(tr===0) h+=zone("z-reg",0,"bag","¿Qué vendí hoy sin darme cuenta?",'<input type="text" id="vendi" maxlength="160" value="'+esc(d.vendi||"")+'" placeholder="Ej: convencí a mi hijo de salir a caminar"><p class="mute" style="font-size:.9rem">Una idea, un plan, una opinión. Todo cuenta.</p>',"vendi");
   if(n===21){const mf=o.manifiesto||{};h+=zone("z-reg",0,"scroll","Tu manifiesto",'<p>Completá las 3 frases con tus palabras.</p>'+[["a","Yo vendo cuando..."],["b","Elijo mostrar..."],["c","Mi servicio habla de..."]].map(([k,l])=>'<label class="mute" for="mf_'+k+'">'+l+'</label><input type="text" id="mf_'+k+'" data-mf="'+k+'" maxlength="140" value="'+esc(mf[k]||"")+'">').join("")+'<div class="tools"><button type="button" class="mini" id="mfCopy">Copiar mi manifiesto</button></div>')}
   if(d.done&&n<21) h+='<div class="nextbox"><p class="zidea">Día '+n+' hecho.</p><p>'+esc(ANIMOS[n%ANIMOS.length])+'</p><button type="button" class="btn" id="goNext3">Ir al día '+(n+1)+'</button></div>';
