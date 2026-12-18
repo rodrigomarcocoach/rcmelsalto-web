@@ -358,11 +358,12 @@ function panelMiembros(){
   h+='<section class="card gold"><h2>'+(e.email?"Editar miembro":"Sumar un miembro")+'</h2>'+
     '<div class="grid2"><label>Mail<input id="mEmail" type="email" value="'+esc(e.email)+'" '+(e.email?"disabled":"")+'></label>'+
     '<label>Nombre<input id="mNombre" value="'+esc(e.nombre)+'"></label></div>'+
-    '<label>Pagó hasta<input id="mHasta" type="date" value="'+esc(e.pago_hasta)+'"></label>'+
+    '<label>Pagó hasta<input id="mHasta" type="date" value="'+esc(e.pago_hasta&&e.pago_hasta<"2099"?e.pago_hasta:"")+'"></label>'+
+    '<label class="check"><input id="mVida" type="checkbox" '+(e.pago_hasta>="2099"?"checked":"")+'> De por vida (miembro vitalicio)</label>'+
     '<div class="bar"><button data-act="guardarMiembro">Guardar</button>'+(e.email?'<button class="ghost" data-act="cancelar">Cancelar</button>':'')+'</div></section>';
   h+='<section class="card"><h2>Quién está</h2>';
   if(!D.miembros.length) h+='<p class="mute">Todavía no hay nadie cargado.</p>';
-  D.miembros.forEach(m=>{const a=alDia(m);h+='<div class="item"><div class="bar"><span class="tag '+(a?"ok":"bad")+'">'+(a?"Al día":"Vencida")+'</span></div><h3>'+esc(m.nombre||m.email)+'</h3><p class="mute small">'+esc(m.email)+' · pagó hasta '+esc(fFecha(m.pago_hasta))+'</p>'+
+  D.miembros.forEach(m=>{const a=alDia(m);h+='<div class="item"><div class="bar"><span class="tag '+(a?"ok":"bad")+'">'+(a?"Al día":"Vencida")+'</span></div><h3>'+esc(m.nombre||m.email)+'</h3><p class="mute small">'+esc(m.email)+' · '+(m.pago_hasta>="2099"?"de por vida":"pagó hasta "+esc(fFecha(m.pago_hasta)))+'</p>'+
     '<div class="bar"><button class="ghost" data-edit="miembro:'+esc(m.email)+'">Editar</button><button class="danger" data-del="miembro:'+esc(m.email)+'">Borrar</button></div></div>'});
   h+='</section>';
   h+='<p class="mute small">Pagos desde Impultienda: '+(D.compras.length?D.compras.length+" registrados.":"todavía no llegan solos. Se conecta más adelante, con tu ok.")+'</p>';
@@ -399,7 +400,7 @@ function guardarClase(){
 }
 function guardarMiembro(){
   const id=EDIT&&EDIT.t==="miembro"?EDIT.id:null;
-  const email=(id||$("mEmail").value).trim().toLowerCase(), hasta=$("mHasta").value;
+  const email=(id||$("mEmail").value).trim().toLowerCase(), hasta=$("mVida").checked?"2099-12-31":$("mHasta").value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus("Revisá el mail.");return}
   if(!hasta){setStatus("Poné hasta cuándo pagó.");return}
   run(SB.from("local_miembros").upsert({email,nombre:$("mNombre").value.trim()||null,pago_hasta:hasta}),"Miembro guardado.");
