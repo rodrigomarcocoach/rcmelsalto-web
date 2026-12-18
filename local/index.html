@@ -192,15 +192,18 @@ async function afterLogin(session){
 
 /* ---------- Datos ---------- */
 async function cargar(){
-  const [c,a,m,j,p,v]=await Promise.all([
+  const [c,a,m,j,p,v,pa]=await Promise.all([
     SB.from("local_clases").select("*").order("fecha",{ascending:false,nullsFirst:false}),
     SB.from("local_avisos").select("*").order("cuando",{ascending:true,nullsFirst:false}),
     SB.from("local_miembros").select("*").order("pago_hasta",{ascending:false}),
     SB.from("local_ajustes").select("*"),
     SB.from("compras").select("email,producto,estado,vence_at").like("producto","domingos%"),
-    SB.from("local_progreso").select("clase_id").eq("user_id",UID)
+    SB.from("local_progreso").select("clase_id").eq("user_id",UID),
+    SB.from("participantes").select("nombre").eq("user_id",UID).maybeSingle()
   ]);
   VISTO=new Set((v.data||[]).map(r=>r.clase_id));
+  {const mi=(m.data||[]).find(x=>(x.email||"").toLowerCase()===EMAIL);const nom=(mi&&mi.nombre)||(pa&&pa.data&&pa.data.nombre)||EMAIL.split("@")[0];
+   const el=$("hola");if(el) el.innerHTML='<span class="tag gold">Usuario · '+esc(nom)+'</span> Clases, avisos y tu avance.';}
   if(c.error||a.error||m.error||j.error){setStatus("No se pudieron traer los datos. Probá de nuevo.");}
   D.clases=c.data||[];D.avisos=a.data||[];D.miembros=m.data||[];D.compras=p.data||[];
   D.ajustes={};(j.data||[]).forEach(r=>D.ajustes[r.clave]=r.valor||"");
