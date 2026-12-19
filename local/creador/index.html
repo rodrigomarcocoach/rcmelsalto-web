@@ -85,6 +85,10 @@ a{color:var(--gold2)}
 .marca{display:flex;gap:14px;align-items:center}
 .marca img{width:56px;height:56px;border-radius:50%}
 .video .tapa{position:absolute;top:0;right:0;width:72px;height:64px;z-index:2}
+.video .vcerrar{display:none}
+.video.full{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;background:#000;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.video.full .vcerrar{display:block;position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));z-index:3;padding:8px 14px;font-size:.95rem}
+body.vfull{overflow:hidden}
 </style>
 </head>
 <body>
@@ -274,7 +278,7 @@ function vistaMiembro(){
           '<button class="chk'+(hecha?" on":"")+'" data-visto="'+c.id+'" aria-label="'+(hecha?"Desmarcar":"Marcar como terminada")+'">✓</button>';
         if(open){
           h+='<div class="abierta">'+(c.descripcion?'<p class="mute">'+esc(c.descripcion)+'</p>':'');
-          if(src) h+='<div class="video"><iframe src="'+esc(src)+'" allow="autoplay; fullscreen" allowfullscreen></iframe><div class="tapa" aria-hidden="true"></div></div>';
+          if(src) h+='<div class="video" id="vid'+c.id+'"><iframe src="'+esc(src)+'" allow="autoplay; fullscreen" allowfullscreen webkitallowfullscreen></iframe><div class="tapa" aria-hidden="true"></div><button class="vcerrar" data-full="'+c.id+'" aria-label="Salir de pantalla completa">✕ Cerrar</button></div><button class="ghost" data-full="'+c.id+'">⛶ Ver en pantalla completa</button>';
           else h+='<p class="mute">Esta clase todavía no tiene video.</p>';
           h+='<button data-visto="'+c.id+'">'+(hecha?"Desmarcar":"Terminé esta clase ✓")+'</button></div>';
         }
@@ -461,6 +465,17 @@ $("code").addEventListener("keydown",e=>{if(e.key==="Enter")verifyCode()});
   const {data}=await SB.auth.getSession();
   if(data&&data.session) afterLogin(data.session); else renderLogin("email");
 })();
+
+/* Pantalla completa del video: usa la del teléfono si la hay; si no, ocupa toda la pantalla dentro de la app. */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-full]"); if(!b) return;
+  const v=document.getElementById("vid"+b.dataset.full); if(!v) return;
+  const on=!v.classList.contains("full");
+  v.classList.toggle("full",on); document.body.classList.toggle("vfull",on);
+  try{ if(on){ if(v.requestFullscreen) v.requestFullscreen().catch(()=>{}); else if(v.webkitRequestFullscreen) v.webkitRequestFullscreen(); if(screen.orientation&&screen.orientation.lock) screen.orientation.lock("landscape").catch(()=>{}) }
+       else { if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock() } }catch(x){}
+});
+document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement){ document.querySelectorAll(".video.full").forEach(v=>v.classList.remove("full")); document.body.classList.remove("vfull") } });
 </script>
 </body>
 </html>
