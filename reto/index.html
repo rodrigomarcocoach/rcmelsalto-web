@@ -2096,6 +2096,10 @@ async function afterLogin(session){
   try{const {data:adm}=await SB.rpc("soy_admin"); REAL_ADMIN=!!adm}catch(e){REAL_ADMIN=false}
   if(!REAL_ADMIN) PREVIEW=false;
   if(REAL_ADMIN&&location.pathname.indexOf("/creador")<0){location.replace(new URL("creador/",location.href).href+location.search);return}
+  try{const {data:cer}=await SB.from("acceso_cerrado").select("email").eq("email",EMAIL).maybeSingle();
+    if(cer&&!REAL_ADMIN){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:999;background:#0b0a08;color:#f2ece0;display:grid;place-items:center;padding:28px;text-align:center;font-family:inherit";
+      d.innerHTML='<div style="max-width:420px;display:grid;gap:16px"><h2 style="color:#F4CD62;margin:0">Tu acceso está cerrado</h2><p style="margin:0">Esta cuenta ya no tiene acceso a la app.</p><p style="margin:0;opacity:.8">Si creés que es un error, escribile a Rodrigo.</p><button type="button" id="cerSalir" style="justify-self:center;padding:12px 22px;border-radius:999px;border:1px solid #F4CD62;background:transparent;color:#F4CD62;font:inherit;cursor:pointer">Salir</button></div>';
+      document.body.appendChild(d);document.getElementById("cerSalir").onclick=async()=>{try{await SB.auth.signOut()}catch(e){}location.reload()};return}}catch(e){}
   try{const o=JSON.parse(localStorage.getItem("reto-origen")||"null");if(o&&!state.origen){state.origen=o;save()}}catch(e){}
   if(!row&&!REAL_ADMIN) px("CompleteRegistration",{content_name:"Reto 21 días"});
   ev("ingreso",{nuevo:!row});

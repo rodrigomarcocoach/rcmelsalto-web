@@ -188,6 +188,10 @@ async function afterLogin(session){
   const {data:adm,error}=await SB.rpc("soy_admin");
   $("login").hidden=true;
   if(!error&&adm){location.replace("/local/creador/");return}
+  try{const {data:cer}=await SB.from("acceso_cerrado").select("email").eq("email",EMAIL).maybeSingle();
+    if(cer){$("app").hidden=true;const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:999;background:#0b0a08;color:#f2ece0;display:grid;place-items:center;padding:28px;text-align:center";
+      d.innerHTML='<div style="max-width:420px;display:grid;gap:16px"><h2 style="color:#F4CD62;margin:0">Tu acceso está cerrado</h2><p style="margin:0">Esta cuenta ya no tiene acceso a la app.</p><p style="margin:0;opacity:.8">Si creés que es un error, escribile a Rodrigo.</p><button type="button" id="cerSalir" style="justify-self:center">Salir</button></div>';
+      document.body.appendChild(d);document.getElementById("cerSalir").onclick=async()=>{try{await SB.auth.signOut()}catch(e){}location.reload()};return}}catch(e){}
   $("app").hidden=false;
   document.querySelectorAll("[data-mode]").forEach(b=>b.hidden=true);
   
