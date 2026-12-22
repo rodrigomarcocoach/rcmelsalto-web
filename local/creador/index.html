@@ -79,8 +79,8 @@ details.mes .lista{padding:0 16px 14px;display:grid}
 .clase .abierta{grid-column:1/-1;display:grid;gap:10px}
 .banner{background:#2a1a08;border:1px solid var(--orange);color:var(--cream);border-radius:6px;padding:10px 14px;font-size:.92rem}
 a{color:var(--gold2)}
-.apps{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gold);border-radius:999px;overflow:hidden;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;background:var(--bg)}
-.apps a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1.05rem;text-align:center;padding:10px 8px;text-decoration:none;color:var(--gold2)}
+.apps{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--gold);border-radius:999px;overflow:hidden;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;background:var(--bg)}
+.apps a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;line-height:1.15;display:grid;place-items:center;text-align:center;padding:9px 6px;text-decoration:none;color:var(--gold2)}
 .apps a.on{background:var(--gold);color:var(--ink)}
 .marca{display:flex;gap:14px;align-items:center}
 .marca img{width:56px;height:56px;border-radius:50%}
@@ -94,7 +94,7 @@ body.vfull{overflow:hidden}
 <body>
 <div class="wrap">
 
-  <nav class="apps" aria-label="Cambiar de app"><a class="on" aria-current="page">Domingos del 1%</a><a href="/reto/">Venta Consciente</a></nav>
+  <nav class="apps" aria-label="Cambiar de app"><a class="on" aria-current="page">Domingos del 1%</a><a href="/reto/">Venta Consciente</a><a href="/habitos/creador/">Hábitos Conscientes</a></nav>
 
 
   <!-- Entrada -->
@@ -133,6 +133,7 @@ body.vfull{overflow:hidden}
         <div class="bar">
           <button class="tab on" data-mode="miembro">Así lo ve un miembro</button>
           <button class="tab" data-mode="panel">Tu panel</button>
+          <button class="tab" data-mode="metodo">Método RCM</button>
           <button class="ghost tab" data-act="logout" style="margin-left:auto">Salir</button>
         </div>
       </header>
@@ -142,6 +143,7 @@ body.vfull{overflow:hidden}
   </section>
 
 </div>
+<script src="metodo.js"></script>
 <script>
 const CONFIG={
   supabaseUrl:"https://lfivxrsropprcyrafipw.supabase.co",
@@ -190,7 +192,7 @@ async function afterLogin(session){
   if(error||!adm){$("noAdmin").hidden=false;$("app").hidden=true;return}
   $("app").hidden=false;
   
-  await cargar();render();
+  await Promise.all([cargar(),cargarMetodo()]);render();
 }
 
 /* ---------- Datos ---------- */
@@ -250,6 +252,7 @@ function vistaMiembro(){
     });
   }
   h+='</section>';
+  h+=tarjetaPractica();
   // Clases: avance, carpetas por mes y check al terminar
   const q=Q.toLowerCase();
   const lista=clases.filter(c=>!q||(c.titulo+" "+(c.tema||"")+" "+(c.descripcion||"")).toLowerCase().includes(q));
@@ -290,7 +293,8 @@ function vistaMiembro(){
   h+='</section>';
   // Venta Consciente
   h+='<section class="card"><h2>Venta Consciente</h2><p>La app del Reto de 21 días.</p><p class="mute small">Entrás con el mismo mail.</p>'+
-     '<a class="btn" href="'+CONFIG.retoUrl+'">Ir a Venta Consciente</a></section>';
+     '<a class="btn" href="'+CONFIG.retoUrl+'">Ir a Venta Consciente</a></section>'+
+     '<section class="card"><h2>Hábitos Conscientes</h2><p>21 días para tu propio objetivo.</p><p class="mute small">Entrás con el mismo mail.</p><a class="btn" href="/habitos/creador/">Ir a Hábitos Conscientes</a></section>';
   return h;
 }
 /* Aviso de renovación: aparece desde 7 días antes de que venza la cuota. */
@@ -431,7 +435,7 @@ async function marcar(id){
 /* ---------- Pintar y clics ---------- */
 function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===MODE));
-  $("view").innerHTML='<div class="wrap">'+(MODE==="panel"?vistaPanel():vistaMiembro())+'</div>';
+  $("view").innerHTML='<div class="wrap">'+(MODE==="metodo"?vistaMetodo():MODE==="panel"?vistaPanel():vistaMiembro())+'</div>';
   document.querySelectorAll("details.mes").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)MESES.add(d.dataset.mes);else MESES.delete(d.dataset.mes)}));
   const q=$("q");if(q){q.oninput=()=>{Q=q.value;const pos=q.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}}
 }
