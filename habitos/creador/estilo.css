@@ -92,3 +92,13 @@ textarea.tx{flex:none}
 :focus-visible{outline:2px solid #ffe7ab;outline-offset:3px}.tx:focus-visible{outline:0;border-bottom-width:2px;padding-bottom:13px}
 @media(max-height:700px){.um{width:142px;height:142px}h1{font-size:36px}h2{font-size:30px}#esc{gap:15px;padding-top:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* nivel 3: grabar, guardar y armar el reel */
+.fa input[type=file],.lk input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label.fa,label.lk{cursor:pointer}.fa:focus-within,label.lk:focus-within{outline:2px solid var(--gold2);outline-offset:3px}
+.tom{display:block;margin:0 auto;height:min(48dvh,430px);max-width:100%;aspect-ratio:9/16;background:#000;object-fit:contain;border:1px solid #f1cf7940}.dr .tom{margin-bottom:14px}
+.ran{width:100%;height:44px;accent-color:var(--gold2)}.dos,.acs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}.acs{justify-content:flex-start;margin:0 0 14px 44px}label.lk{display:inline-flex;align-items:center;min-height:44px;position:relative}
+.caps.t3{grid-template-columns:repeat(3,1fr);gap:14px}.caps.t3 span{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.tm.t3{height:206px}.tm small{font-size:16px;line-height:1.3;color:var(--mute);text-align:center}
+.gu{margin:0;padding:0;list-style:none;counter-reset:g}.gu li{counter-increment:g;display:grid;grid-template-columns:34px 1fr;padding:10px 0;border-bottom:1px solid #f1cf792b;color:var(--cream)}.gu li::before{content:counter(g);font:700 24px/1.2 var(--d);color:var(--gold2)}
+.rf{padding:14px 0;border-bottom:1px solid #f1cf792b}.rf b{font:600 24px/1.15 var(--d);color:var(--gold2)}.rf p{margin-top:4px}
+.cl{width:100%;display:grid;grid-template-columns:42px 1fr 20px;gap:14px;align-items:center;padding:9px 0;text-align:left;border-bottom:1px solid #f1cf792b}.cl img{width:42px;height:62px;object-fit:cover}.cl b{display:block;font:600 21px/1.15 var(--d);color:var(--cream)}.cl em{font-style:normal;font-size:16px;color:var(--mute)}.cl s{width:12px;height:12px;border:1.5px solid var(--gold2);transform:rotate(45deg)}.cl[aria-checked=true] s{background:var(--gold2);box-shadow:0 0 12px #f1a93a}.cl[aria-checked=false] img,.cl[aria-checked=false] b{opacity:.45}
+.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s}.cv.v{opacity:1}
