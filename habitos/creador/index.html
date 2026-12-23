@@ -43,7 +43,7 @@
 <p id="aviso" role="status"></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-<script src="/assets/viaje/portal.js?v=1"></script>
+<script src="/assets/viaje/portal.js?v=2"></script>
 <script src="dias.js?v=1"></script>
 <script src="analisis.js?v=6"></script>
 <script src="nivel2.js?v=6"></script>
@@ -76,7 +76,7 @@ async function entra(ses){
   window.HC_GUARDAR=S=>{try{localStorage.setItem(KEY+UID,JSON.stringify(S))}catch(e){}clearTimeout(T);
     T=setTimeout(async()=>{const {error}=await SB.from("habitos").upsert({user_id:UID,state:S,updated_at:new Date().toISOString()});g("aviso").textContent=error?"Guardado en este teléfono.":""},500)};
   window.HC_SALIR=salir;window.HC_CREADOR=true;window.HC_NOTA="Tus respuestas las ven vos y Rodrigo.";
-  g("ing").hidden=true;g("app").hidden=false;const s=document.createElement("script");s.src="app.js?v=10";document.body.append(s);
+  g("ing").hidden=true;g("app").hidden=false;const s=document.createElement("script");s.src="app.js?v=11";document.body.append(s);
 }
 (async()=>{const {data}=await SB.auth.getSession();if(data&&data.session)entra(data.session);else paso("mail")})();
 </script>

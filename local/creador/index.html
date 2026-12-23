@@ -483,11 +483,11 @@ document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElemen
 </script>
 <!-- Viaje 3D: se apoya por afuera. No cambia ninguna función de la app; si se borra este bloque, queda como antes. -->
 <style>.card{background:#14100bdb}header,.eyebrow{text-shadow:0 1px 10px #000}footer{text-shadow:0 1px 8px #000}</style>
-<script src="/assets/viaje/portal.js?v=1"></script>
+<script src="/assets/viaje/portal.js?v=2"></script>
 <script>
 (()=>{
   if(!window.Portal) return;
-  const mira=setInterval(()=>{ if($("app").hidden||!$("view").children.length) return; clearInterval(mira); Portal.entrar({meta:8,brillo:.62,rotulo:"Tu comunidad",titulo:"Domingos del 1%"}) },120);
+  const mira=setInterval(()=>{ if($("app").hidden||!$("view").children.length) return; clearInterval(mira); Portal.entrar({directo:true,meta:8,brillo:.62,rotulo:"Tu comunidad",titulo:"Domingos del 1%"}) },120);
 })();
 </script>
 </body>

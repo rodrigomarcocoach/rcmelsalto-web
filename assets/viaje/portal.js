@@ -58,7 +58,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function entrar(o) {
     const k = clamp(Math.round(o.meta), 0, 10), K = 'portal-' + 'visto'; meta = pose(k); let hace = 1e9; try { hace = Date.now() - (+sessionStorage.getItem(K) || 0); sessionStorage.setItem(K, Date.now()); } catch { }
-    if (calm || hace < 12e5) { p = Math.max(0, meta - .3); brillo = o.brillo ?? .5; monta(); return Promise.resolve('directo'); } // si recién venís de otra app, pasás sin puerta
+    if (o.directo || calm || hace < 12e5) { p = Math.max(0, meta - .3); brillo = o.brillo ?? .5; monta(); return Promise.resolve('directo'); } // directo: la app abre sin puerta y el 3D queda de fondo. También si recién venís de otra app
     return new Promise(fin => {
       const d = document.createElement('div'), ini = Math.max(0, k - 2), a = document.activeElement; d.id = 'pt'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Entrada'); d.style.backgroundImage = `url(${BASE}img/e${ini}.jpg)`; p = ini + .02; brillo = 1; vuelo = dt => { p = Math.min(ini + .12, p + dt * .006); }; monta();
       d.innerHTML = `<b>${esc(o.rotulo)}</b><h2>${esc(o.titulo)}</h2><button class="en">Entrar</button><button class="sn">Entrar sin sonido</button>`; document.body.append(d); document.documentElement.style.overflow = 'hidden'; d.querySelector('.en').focus({ preventScroll: true });
