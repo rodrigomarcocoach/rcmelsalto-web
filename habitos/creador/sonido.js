@@ -1,6 +1,14 @@
 /* Sonidos 1, cristal: los elegidos por Rodrigo. Hechos en vivo con código, sin archivos y sin música de fondo.
    Mismos gestos que Sonidos 2 y 3 (carpeta sonidos/ de la skill): se cambia de versión reemplazando este archivo. */
-window.SONIDO = { crea(au, salida) {
+/* iPhone calla el sonido hecho con código si la palanca lateral está en silencio o si la página no reprodujo un audio común.
+   abre(true), llamado desde un toque, le avisa que esto es sonido para escuchar y deja andando un audio mudo que mantiene el paso abierto. */
+window.SONIDO = { mudo: null, abre(si) {
+  try { if (navigator.audioSession) navigator.audioSession.type = si ? 'playback' : 'auto'; } catch { }
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+  if (!si) { this.mudo?.pause(); return; }
+  if (!this.mudo) { const n = 8000, b = new DataView(new ArrayBuffer(44 + n * 2)), t = (p, x) => [...x].forEach((c, i) => b.setUint8(p + i, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, n, true); b.setUint32(28, n * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, 'data'); b.setUint32(40, n * 2, true); const m = this.mudo = document.createElement('audio'); m.setAttribute('x-webkit-airplay', 'deny'); m.disableRemotePlayback = true; m.preload = 'auto'; m.loop = true; m.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+  if (this.mudo.paused) this.mudo.play().catch(() => { });
+}, crea(au, salida) {
   let nt = 0, carga = null; const ESCALA = [440, 523.3, 587.3, 659.3, 784, 880], M = au.createGain(), cp = au.createDynamicsCompressor(), rv = au.createConvolver(), rg = au.createGain(), L = au.sampleRate * 3 | 0, ir = au.createBuffer(2, L, au.sampleRate), si = f => f;
   for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let q = 0; q < L; q++) x[q] = (Math.random() * 2 - 1) * Math.pow(1 - q / L, 2.8); } rv.buffer = ir; rg.gain.value = .5; rv.connect(rg).connect(M); const vol = au.createGain(), tope = au.createDynamicsCompressor(); vol.gain.value = 3.2; tope.threshold.value = -5; tope.knee.value = 4; tope.ratio.value = 16; tope.attack.value = .002; tope.release.value = .12; M.connect(cp).connect(vol).connect(tope).connect(salida); // vol: volumen general
   const n = au.createBuffer(1, au.sampleRate * 2, au.sampleRate), z = n.getChannelData(0); for (let q = 0; q < z.length; q++) z[q] = Math.random() * 2 - 1; const G = { M, rv, n };
