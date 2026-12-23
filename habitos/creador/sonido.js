@@ -35,7 +35,7 @@ window.SONIDO = (() => {
     let n = 0, ult = -9, racha = 0; const paso = () => { const t = c.currentTime; racha = t - ult < 1.1 ? Math.min(8, racha + 1) : t - ult > 6 ? (n = 0) : 0; ult = t; const a = ACORDES[(n >> 2) % 4], m = a[ARPEGIO[n % 8]]; n++; return [m, a, racha / 8, n % 8 === 0]; };
     const lado = () => (n % 2 ? -1 : 1) * .28;
     const premio = (si, a) => { if (si) { polvo(7, .045, .07, .42, n >> 3); cristal(nota(a[0] + 12), .06, 1.5, { r: 1, i: .7, d: .05 }); } };
-    let carga = null;
+    let carga = null, ultP = -9;
     const R = {
       // elegir una opción. q: 0 a 1 mueve la altura, para que una escala suba y un tamaño pese
       opcion(q) { const [m0, a, e, si] = paso(), m = q === undefined ? m0 : a[2 + Math.round(q * 5)]; tecla(.1 + e * .04); cristal(nota(m), .15, .75 + e * .3, { r: 3.5, i: 1.5 + e * 1.8, p: lado(), baja: .94 }); cristal(nota(m + 12), .035, .4, { r: 2, i: .8, d: .055, p: -lado(), re: .7 }); cuerpo(230, 120, .12, .14); premio(si, a); },
@@ -45,8 +45,16 @@ window.SONIDO = (() => {
       enlace() { const [m, a, , si] = paso(); tecla(.07, 6400); cristal(nota(m), .08, .4, { r: 5, i: .9, p: lado() }); cristal(nota(m + 5), .06, .5, { r: 5, i: .7, d: .07, p: -lado() }); premio(si, a); },
       seccion(k = 0) { const [, a] = paso(), m = a[2] + [0, 4, 7][k % 3]; tecla(.1, 3600); cuerpo(170, 80, .22, .22); laser(nota(m - 12), nota(m), .08, .2, { p: (k - 1) * .6 }); cristal(nota(m), .11, .8, { r: 1.5, i: 2, d: .05, p: (k - 1) * .6 }); },
       volver() { const [m] = paso(); tecla(.09, 3400); laser(nota(m), nota(m - 12), .08, .2, { p: -.3 }); cristal(nota(m - 5), .09, .6, { r: 2, i: 1.2, d: .05, p: -.4 }); cuerpo(150, 85, .16, .18); },
-      // cambio de pantalla: atravesás algo
-      pasaje() { aire(300, 5200, .11, .62, { a: .55 }); aire(5200, 420, .045, .9, { d: .3, a: .12, p0: .6, p1: -.5, re: .9 }); laser(110, 330, .045, .5, { w: 'sine' }); cuerpo(120, 48, .2, .6, .3); },
+      // cambio de pantalla: la transición de cine de "El viaje del 1%", con sus mismas medidas.
+      // El aire se junta y sube; cae un golpe grave; una ráfaga se aleja. grande: completa. Si no, la misma, corta y más baja, para que no canse
+      pasaje(grande) {
+        const k = grande ? .36 : .2, d = grande ? .34 : .26, u = grande ? 1 : .5, n = ya(d), corta1 = c.currentTime; if (corta1 - ultP < .5) return; ultP = corta1;
+        aire(180, 1500, .1 * k, d + .1, { a: .85, q: 2.2, p0: -.4, p1: .1, re: .9 });
+        for (const [w, a, b, v, t] of [['sine', 92, 30, .6, 2.2], ['triangle', 190, 62, .2, 1.3]]) { const o = c.createOscillator(), g = c.createGain(), T = t * u; o.type = w; o.frequency.setValueAtTime(a, n); o.frequency.exponentialRampToValueAtTime(b, n + T * .5); curva(g, v * k, .02, T, n); o.connect(g); manda(g, 0, .8, 0); o.start(n); o.stop(n + T + .1); }
+        aire(2600, 160, .22 * k, 2 * u, { d, a: .175, q: 1, p0: -.2, p1: .5, re: 1 });
+      },
+      // campana del viaje: suena cuando termina el tiempo de la práctica
+      campana() { for (const [f, v] of [[528, .22], [792, .12], [1056, .06]]) { const n = ya(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; curva(g, v * .5, .004, 2.4, n); o.connect(g); manda(g, 0, .6, 0); o.start(n); o.stop(n + 2.5); } },
       reloj() { cuerpo(150, 52, .34, .7); coro([50, 57, 62, 66], .028, .5, 2.8, { f1: 1800 }); [62, 69, 74, 81].forEach((m, i) => cristal(nota(m), .07, 1.6, { r: 2, i: 1.4, d: i * .1, p: (i - 1.5) * .35 })); },
       // logro: cae el golpe, se abre el acorde y sube una escalera de luz
       logro() { cuerpo(210, 40, .5, 1.1); aire(900, 7800, .06, .9, { a: .7 }); coro([50, 57, 62, 66, 69], .034, .16, 2.6, { f1: 4200 }); [62, 66, 69, 74, 78, 81, 86, 90].forEach((m, i) => cristal(nota(m), .13 - i * .009, 1.5, { r: i % 2 ? 3.5 : 2, i: 2, d: .05 + i * .062, p: i % 2 ? .45 : -.45, re: .7 })); polvo(14, .05, .55, 1.1); },
@@ -57,7 +65,7 @@ window.SONIDO = (() => {
       },
       corta(listo) { if (!carga) return; const [g, o] = carga, t = c.currentTime; carga = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, listo ? .015 : .05); o.forEach(x => { try { x.stop(t + .4); } catch { } }); if (listo) { cuerpo(240, 38, .55, .8); tecla(.16, 3000); aire(7000, 300, .1, .8, { a: .02 }); [74, 81, 86, 90].forEach((m, i) => cristal(nota(m), .1, 1.4, { r: 3.5, i: 2.4, d: i * .028, p: (i - 1.5) * .5, re: .8 })); } else laser(520, 130, .05, .28, { w: 'sine' }); }
     };
-    return R;
+    return Object.assign(R, { base: { nota, cristal, cuerpo, aire, tecla, laser, coro, polvo, premio } });
   }
   return { crea };
 })();
