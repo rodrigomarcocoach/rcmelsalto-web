@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hábitos conscientes · Creador</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0a08">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* App del 1% · versión de creador (parte 1: acceso, clases y avisos). Una idea por bloque. */
+:root{
+  --bg:#0b0a08; --card:#16120d; --line:#3a3022; --fg:#f2ece0; --cream:#f3e6c8; --mute:#b3a893;
+  --gold:#d9a93f; --gold2:#f1cf79; --orange:#ee7a1c; --ok:#7fc77a; --bad:#e2735a; --ink:#0b0a08;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Lexend","Verdana","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:19px;line-height:1.7;letter-spacing:.01em;word-spacing:.08em;
+  padding:max(18px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 90px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto;display:grid;gap:22px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:1.05}
+h1{font-size:clamp(2.2rem,8vw,3.2rem);font-weight:800}
+h2{font-size:clamp(1.7rem,6vw,2.3rem);font-weight:700}
+h3{font-size:1.35rem;font-weight:700;color:var(--gold2)}
+.eyebrow{font-family:var(--display);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-size:.95rem}
+.mute{color:var(--mute)}
+.small{font-size:.88rem}
+header{display:grid;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:1.05rem;background:transparent;color:var(--mute);border:1px solid var(--line);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tab.on{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);padding:22px;display:grid;gap:16px;min-width:0}
+.card.gold{border-color:var(--gold)}
+.ph{border:1px dashed var(--orange);border-radius:6px;padding:16px;display:grid;gap:6px;color:var(--cream)}
+.ph b{color:var(--orange);font-family:var(--display);letter-spacing:.1em;text-transform:uppercase}
+button,.btn{font:inherit;font-weight:700;background:var(--gold);color:var(--ink);border:2px solid var(--gold);border-radius:2px;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.ghost,.btn.ghost{background:transparent;color:var(--gold2);border-color:var(--gold)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button:disabled{opacity:.5}
+label{display:grid;gap:4px;font-size:.92rem;color:var(--mute)}
+input,textarea,select{font:inherit;font-size:1rem;background:#0f0c08;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;width:100%}
+textarea{min-height:90px}
+input[type=checkbox]{width:auto;transform:scale(1.3)}
+.check{display:flex;gap:10px;align-items:center;color:var(--fg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.item{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:0}
+.tag{display:inline-block;font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;padding:2px 8px;border-radius:3px;border:1px solid var(--line);color:var(--mute)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.bad{color:var(--bad);border-color:var(--bad)}
+.tag.gold{color:var(--gold2);border-color:var(--gold)}
+.video{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.status{min-height:1.4em;color:var(--gold2)}
+.prog{display:grid;gap:8px}
+.prog .barra{height:14px;background:#0f0c08;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.prog .barra i{display:block;height:100%;background:var(--gold)}
+.prog b{font-family:var(--display);font-size:2.4rem;color:var(--gold2);line-height:1}
+details.mes{border:1px solid var(--line);background:#120f0a}
+details.mes>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:1.25rem;color:var(--cream)}
+details.mes>summary::-webkit-details-marker{display:none}
+details.mes>summary::before{content:"▸";color:var(--gold);margin-right:8px}
+details.mes[open]>summary::before{content:"▾"}
+details.mes .lista{padding:0 16px 14px;display:grid}
+.clase{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.clase .tt{cursor:pointer;display:grid;gap:2px}
+.clase .tt h3{font-size:1.2rem}
+.clase.hecha .tt h3{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--gold)}
+.chk{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:transparent;font-size:1.4rem;padding:0;display:grid;place-items:center}
+.chk.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.clase .abierta{grid-column:1/-1;display:grid;gap:10px}
+.banner{background:#2a1a08;border:1px solid var(--orange);color:var(--cream);border-radius:6px;padding:10px 14px;font-size:.92rem}
+a{color:var(--gold2)}
+.apps{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--gold);border-radius:999px;overflow:hidden;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;background:var(--bg)}
+.apps a{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;line-height:1.15;display:grid;place-items:center;text-align:center;padding:9px 6px;text-decoration:none;color:var(--gold2)}
+.apps a.on{background:var(--gold);color:var(--ink)}
+.marca{display:flex;gap:14px;align-items:center}
+.marca img{width:56px;height:56px;border-radius:50%}
+.video .tapa{position:absolute;top:0;right:0;width:72px;height:64px;z-index:2}
+.video .vcerrar{display:none}
+.video.full{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;background:#000;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.video.full .vcerrar{display:block;position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));z-index:3;padding:8px 14px;font-size:.95rem}
+body.vfull{overflow:hidden}
+</style>
+<style>
+/* Formato Venta Consciente: día con número grande, zonas, tabs hundidos. Grises cálidos y amarillo. */
+.card{border-radius:8px}
+.pills{display:flex;flex-wrap:wrap;gap:9px}
+.pill{background:#1b1712;color:#ece3cf;border:1px solid #3a3226;border-radius:999px;padding:9px 16px;font-weight:500;font-size:1rem;min-height:46px}
+.pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-weight:500;letter-spacing:.01em;text-transform:none;font-size:1rem;color:var(--gold2);background:#15110c;border:1.5px solid #4a3c28;padding:9px 18px;border-radius:999px;box-shadow:0 3px 0 #000,0 4px 10px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.tab .ic{width:19px;height:19px}
+.tab:active{transform:translateY(2px) scale(.97)}
+.tab.on{color:var(--gold2);background:#0c0a07;border-color:var(--gold);transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.85),inset 0 0 0 1px rgba(241,207,121,.15)}
+.dayhead{display:grid;gap:14px;padding:18px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#1a150e,#0f0c08)}
+.dayhero{display:flex;gap:16px;align-items:center}
+.dayhero h2{margin-top:6px}
+.dnum{font-family:var(--display);font-weight:800;font-size:3.6rem;line-height:.9;color:var(--gold);border-right:1px solid var(--line);padding-right:16px}
+.dayaxis{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.dlbl{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;color:var(--mute)}
+.chips{display:flex;gap:8px}
+.chip{font-family:var(--display);font-weight:700;width:32px;height:32px;font-size:1rem;display:grid;place-items:center;border:1px solid var(--line);color:var(--mute);border-radius:50%}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.zone{display:grid;gap:12px;padding:0 18px 18px;border-radius:8px;overflow:hidden;min-width:0}
+.zhead{display:flex;align-items:center;gap:10px;font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:.95rem;font-weight:700;margin:0 -18px 4px;padding:11px 18px}
+.znum{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;letter-spacing:0;font-weight:800}
+.z-idea{background:linear-gradient(135deg,#211a0e,#120f0a 70%);border-left:4px solid var(--gold);padding-top:18px}
+.z-idea .zhead{margin:0;padding:0;color:var(--gold)}
+.zidea{font-size:1.3rem;line-height:1.55;color:var(--cream)}
+.zfrase{font-style:italic;color:#d9cfba;border-left:2px solid #3a3328;padding-left:12px}
+.z-reg,.z-write,.z-do{background:#15120e;border:1px solid #2f2a22}
+.z-reg{border-top:3px solid var(--gold)}
+.z-reg .zhead,.z-do .zhead{color:#ece3cf;background:#1d1913;border-bottom:1px solid #2f2a22}
+.z-write{background:#262019;border-color:#3a3226}
+.z-write .zhead{color:#ece3cf;background:#322a20;border-bottom:1px solid #3a3226}
+.z-write textarea{background:#1c1813;border-color:#3a3226}
+.zone .znum{background:#ece3cf;color:#15120e}
+.z-do{border:1.5px solid var(--gold);background:#1b160e}
+.z-do .zhead{color:var(--gold2)}
+.zq{font-size:1.3rem;line-height:1.5;color:#f3ecdc;font-weight:500}
+.lvls{display:grid;gap:10px}
+.lvl{font:inherit;text-align:left;display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:center;padding:14px;background:#1b1712;color:#e5dccb;border:1px solid #2f2a22;border-radius:6px;font-weight:400;line-height:1.45}
+.lvl b{font-family:var(--display);font-size:1.4rem;color:var(--gold2)}
+.lvl.on{background:#2a200f;border:2px solid var(--gold)}
+.emojis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.emo{font-size:1.9rem;line-height:1;padding:10px 0;background:#1b1712;border:1px solid #3a3226;border-radius:10px;color:inherit;font-weight:400}
+.emo.on{border-color:var(--gold);background:#2a200f;transform:scale(1.06)}
+.emo small{display:block;font-size:.7rem;color:var(--mute);margin-top:4px;font-family:var(--body)}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font-family:var(--display);font-size:2.2rem;color:var(--gold2);line-height:1}
+.stat span{font-size:.9rem;color:var(--mute)}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.dot{aspect-ratio:1;min-width:0;border:1px solid var(--line);background:transparent;color:var(--mute);font-family:var(--display);font-weight:700;font-size:1.15rem;border-radius:4px;padding:0}
+.dot.done{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.dot.today{border-color:var(--orange);color:var(--orange)}
+.dot:disabled{opacity:1;cursor:default}
+.nextbox{display:grid;gap:10px;justify-items:center;text-align:center;padding:18px;border:1px solid var(--gold);background:#1f180c;border-radius:6px}
+.note{padding:14px 16px;background:#1b1712;border-left:3px solid var(--gold);color:#e5dccb;border-radius:0 6px 6px 0}
+.pasos{display:flex;gap:6px}.pasos i{flex:1;height:5px;border-radius:3px;background:#2f2a22}.pasos i.on{background:var(--gold)}
+.reloj{font-family:var(--display);font-weight:800;font-size:5rem;line-height:1;color:var(--gold2);text-align:center}
+.par{display:grid;grid-template-columns:1fr auto auto;gap:6px 18px;align-items:baseline}.par b{font-family:var(--display);font-size:1.6rem;color:var(--gold2)}
+.frase{font-size:1.2rem;line-height:1.5;color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="apps" aria-label="Cambiar de app"><a href="/local/creador/">Domingos del 1%</a><a href="/reto/creador/">Venta Consciente</a><a class="on" aria-current="page">Hábitos Conscientes</a></nav>
+  <!-- Entrada -->
+  <section id="login" class="card" hidden>
+    <div class="marca"><img src="/assets/logo-rcm-96.png" alt="Método RCM"><div><p class="eyebrow">Rodrigo Marco · método RCM</p><h1>Hábitos <span style="color:var(--gold)">conscientes</span></h1></div></div>
+    <p>Entrás con el mismo mail que usás en Venta Consciente.</p>
+    <div id="stepEmail" class="card" style="border:0;padding:0">
+      <p>Poné tu mail. Te llega un código.</p>
+      <label>Tu mail<input id="email" type="email" autocomplete="email" inputmode="email"></label>
+      <button id="sendCode">Mandarme el código</button>
+    </div>
+    <div id="stepCode" class="card" style="border:0;padding:0" hidden>
+      <p>Revisá tu mail.</p>
+      <p class="mute small" id="codeTo"></p>
+      <label>Código<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+      <button id="verifyCode">Entrar</button>
+      <button class="ghost" id="otherEmail">Usar otro mail</button>
+    </div>
+    <p class="status" id="loginStatus"></p>
+  </section>
+
+  <!-- Sin permiso -->
+  <section id="noAdmin" class="card" hidden>
+    <h2>Todavía no está abierta</h2>
+    <p>Esta versión es solo para el creador.</p>
+    <p>Pronto se abre para la comunidad.</p>
+    <button class="ghost" data-act="logout">Salir</button>
+  </section>
+
+  <section id="app" hidden>
+    <div class="wrap">
+      <header>
+        <div class="marca"><img src="/assets/logo-rcm-96.png" alt="Método RCM"><div><p class="eyebrow">Rodrigo Marco · método RCM</p><h1>Hábitos <span style="color:var(--gold)">conscientes</span></h1></div></div>
+        <div class="bar"><span class="tag gold">Creador</span><button class="ghost tab" data-act="logout" style="margin-left:auto">Salir</button></div>
+      </header>
+      <p class="status" id="status" role="status"></p>
+      <div id="view"></div>
+    </div>
+  </section>
+</div>
+<script>
+const CONFIG={
+  supabaseUrl:"https://lfivxrsropprcyrafipw.supabase.co",
+  supabaseKey:"sb_publishable_r92f938vOni-B0eERSkS8g_026vTMXJ",
+  retoUrl:"/reto/"
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}};
+function setStatus(t){$("status").textContent=t||""}
+function setLogin(t){$("loginStatus").textContent=t||""}
+
+/* Misma sesión que Venta Consciente: entrás una vez y pasás de una app a la otra sin volver a poner el código. */
+const SB=supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+let EMAIL="", UID="";
+
+/* ---------- Entrada ---------- */
+let loginEmail="";
+function renderLogin(step){
+  $("login").hidden=false;$("app").hidden=true;$("noAdmin").hidden=true;
+  $("stepEmail").hidden=step==="code";$("stepCode").hidden=step!=="code";
+  $("codeTo").textContent=loginEmail?("Lo mandamos a "+loginEmail):"";
+}
+async function sendCode(){
+  loginEmail=$("email").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)){setLogin("Revisá tu mail.");return}
+  $("sendCode").disabled=true;setLogin("Enviando...");
+  const {error}=await SB.auth.signInWithOtp({email:loginEmail,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+  $("sendCode").disabled=false;
+  if(error){setLogin("No se pudo mandar. Usá el mail con el que entrás al Reto.");return}
+  setLogin("");renderLogin("code");
+}
+async function verifyCode(){
+  const token=$("code").value.replace(/\s/g,"");
+  if(token.length<6){setLogin("Escribí el código completo.");return}
+  setLogin("Revisando...");
+  const {data,error}=await SB.auth.verifyOtp({email:loginEmail,token,type:"email"});
+  if(error||!data.session){setLogin("Ese código no sirve o venció. Pedí otro.");return}
+  setLogin("");afterLogin(data.session);
+}
+async function afterLogin(session){
+  EMAIL=(session.user.email||"").toLowerCase(); UID=session.user.id;
+  const {data:adm,error}=await SB.rpc("soy_admin");
+  $("login").hidden=true;
+  if(error||!adm){$("noAdmin").hidden=false;$("app").hidden=true;return}
+  $("app").hidden=false;
+  
+  await cargar();render();
+}
+
+
+/* ===== Hábitos conscientes: mismo motor de 21 días de Venta Consciente.
+   Arranca desde lo que la persona cree que quiere (ej.: bajar de peso) y la lleva a lo que busca de verdad: sentirse bien. ===== */
+const KEY="rcm-habitos";
+const METAS=["Bajar de peso","Tener más energía","Moverme más","Comer más tranquilo","Dormir mejor","Sentirme mejor con mi cuerpo"];
+const SENTIR=[["energia","con energía"],["paz","en paz con mi cuerpo"],["confianza","con confianza"],["calma","en calma"],["libre","libre"],["conforme","conforme conmigo"]];
+const AREAS=[
+ {id:"mover",l:"Mover el cuerpo",a:["caminar hasta la esquina","estirar los brazos y la espalda","subir una escalera a mi ritmo","bailar una canción"]},
+ {id:"comer",l:"Comer consciente",a:["tomar un vaso de agua antes de comer","comer sentado y sin pantalla","masticar despacio el primer bocado","preguntarme si tengo hambre antes de comer"]},
+ {id:"descanso",l:"Descansar mejor",a:["dejar el celular lejos de la cama","apagar las luces 10 minutos antes","soltar el aire tres veces al acostarme","acostarme a la misma hora"]},
+ {id:"calma",l:"Mi calma",a:["soltar el aire tres veces, largo","quedarme 30 segundos en silencio","anotar lo que estoy pensando","dejar el celular boca abajo"]},
+ {id:"yo",l:"Reconocerme",a:["mirarme al espejo con cariño","escribir una cosa que hice bien","poner la mano en el pecho y sentir","agradecerle algo a mi cuerpo"]}
+];
+const ANCLAS=["después de levantarme","después del primer mate","después de almorzar","al llegar a casa","después de cenar","antes de dormir"];
+const FRENOS=[["empezar","Me cuesta empezar",2],["sostener","Empiezo y después lo dejo",5],["voz","Una voz me dice que no soy capaz",3],["juicio","Me juzgo cuando me miro",14],["miedo","Me da miedo cambiar",8],["perfecto","Espero que salga perfecto",20],["entorno","Mi entorno me distrae",10],["energia","Llego sin energía",9]];
+const ZONAS=["Garganta","Pecho","Panza","Espalda","Cabeza","Todo el cuerpo"];
+const EMOS=[["😣","Mal"],["😕","Flojo"],["😐","Normal"],["🙂","Bien"],["😄","Muy bien"]];
+const CHECK=[["escucha","¿Cuánto escucho lo que necesita mi cuerpo?"],["energia","¿Cuánta energía siento en el día?"],["bien","¿Qué tan bien me siento conmigo?"]];
+const ETAPAS=["Creación","Construcción","Automatización"], AXN={R:"Reconocer",C:"Comunicar",M:"Moverte"};
+/* {a} acción · {n} ancla · {s} cómo te querés sentir · {id} identidad. Las tres versiones duran 1, 10 y 30 segundos. */
+const DIAS=[
+{t:"Qué es un hábito y cómo se compone",i:"Un hábito se compone de estímulo, deseo, acción y resultado.",e:"C",q:"¿Qué pasa justo antes de que me aleje de lo que me hace bien?",p:["Decí en voz alta: “{N}: {a}”.","Escribí tu estímulo y tu acción en una línea.","Escribí las 4 partes de tu hábito: estímulo, deseo, acción y resultado."]},
+{t:"Motivación y automatismo",i:"La motivación te impulsa; el automatismo te sostiene.",e:"M",q:"¿Hoy lo hago por ganas o por costumbre?",p:["Parate. Con eso ya empezaste.","Hacé los primeros 10 segundos de: {a}.","Hacé tu acción sin esperar las ganas: {a}."]},
+{t:"Pensamientos que se repiten",i:"Siempre aparece una voz que busca evitarlo. Es un pensamiento, no una orden.",e:"C",q:"¿Qué me digo cuando quiero evitarlo?",p:["Ponele nombre a esa voz.","Escribí la frase tal cual aparece.","Mirá la frase como en el cine, desde la butaca, y hacé tu acción igual."]},
+{t:"Lo hago por mí y para mí",i:"Cuando lo hacés para sentirte bien, y no para que te miren, se sostiene.",e:"C",q:"¿Para quién quiero esto?",p:["Decí: “Esto es para mí”.","Completá: “Lo hago para sentirme {s}”.","Leé tu objetivo en voz alta y completá: “Lo hago por mí porque…”."]},
+{t:"Retomar",i:"Lo que cuenta es volver. Cada vez que retomás, el hábito se hace más tuyo.",e:"M",q:"¿Qué me ayuda a volver cuando me corro?",p:["Decí: “Vuelvo ahora”.","Escribí tu regla: “Si un día me corro, al siguiente…”.","Retomá ahora mismo algo chico que dejaste."]},
+{t:"El cuerpo habla",i:"Antes de la cabeza, el cuerpo avisa: cansancio, hambre, ganas de moverte. Escucharlo es cuidarte.",e:"R",q:"¿Qué me está pidiendo mi cuerpo hoy?",p:["Poné la mano donde lo sentís.","Nombrá lo que sentís con una palabra.","Mano en el lugar, 3 respiraciones largas y una palabra para lo que sentís."]},
+{t:"Reconocer lo logrado",i:"Lo que lograste no siempre se pesa. También se siente.",e:"C",q:"¿Qué hice esta semana que antes no hacía?",p:["Decite: “Bien ahí”.","Escribí una cosa que lograste.","Escribí 3 cosas que hiciste esta semana, aunque sean chicas."]},
+{t:"El miedo es parte del cambio",i:"El miedo no es señal de parar. Es parte del cambio.",e:"R",q:"¿Qué miedo aparece cuando avanzo?",p:["Decí: “Te veo, miedo”.","Buscá dónde vive el miedo en tu cuerpo.","Respirá 30 segundos mirando el miedo. Después hacé tu acción."]},
+{t:"Calibrar la frecuencia",i:"Importa más lo que se puede sostener que hacer mucho.",e:"M",q:"¿Qué tamaño puedo sostener todos los días?",p:["Elegí: 1, 10 o 30 segundos.","Escribí el tamaño que sí vas a sostener.","Hacé tu acción en ese tamaño y anotá la hora exacta."]},
+{t:"Un entorno que ayuda",i:"El entorno ayuda o frena. Lo que está a la vista, se hace.",e:"M",q:"¿Qué de mi entorno me ayuda y qué me frena?",p:["Mirá a tu alrededor y elegí una cosa que ayuda.","Dejá a mano lo que necesitás para tu acción.","Sacá de la vista una cosa que te frena."]},
+{t:"Elegir qué información tomo",i:"Hay mensajes que te comparan y te desgastan. Elegís qué mirás y qué escuchás.",e:"C",q:"¿Qué información me acerca a sentirme bien y cuál me desgasta?",p:["Bloqueá la pantalla un segundo.","Elegí una voz que sí te suma.","Silenciá una cuenta que te hace sentir menos."]},
+{t:"Señales de que algo cambia",i:"La balanza es una sola señal. Dormir mejor, tener más energía o más calma también cuentan.",e:"C",q:"¿Qué señal muestra que me siento mejor?",p:["Decí en voz alta una señal de hoy.","Escribí una señal: un hecho, no una opinión.","Contale esa señal a alguien en un mensaje."]},
+{t:"Siento, pienso, hago",i:"Lo que siento y pienso moldea lo que hago. También lo que como y cómo me muevo.",e:"RCM",q:"¿Qué siento, qué pienso y qué hago cuando algo me sale distinto?",p:["Preguntate: ¿qué siento?","Decí en orden: siento…, pienso…, hago….","Escribí los tres y cambiá uno. Después hacé tu acción desde ahí."]},
+{t:"La imagen que tengo de mí",i:"Mirarte con juicio te frena. Mirarte con respeto te sostiene.",e:"C",q:"¿Cómo me miro cuando me veo al espejo?",p:["Mirate a los ojos un segundo.","Decí frente al espejo: “Soy {id}”.","Mirate a los ojos, decí la frase y quedate ahí 30 segundos."]},
+{t:"En quién me estoy convirtiendo",i:"Ver con claridad hacia dónde vas: un día tuyo sintiéndote {s}.",e:"C",q:"¿Cómo es un día mío sintiéndome {s}?",p:["Cerrá los ojos y ponele un color.","Imaginá la primera escena de ese día.","Recorré ese día completo con los ojos cerrados."]},
+{t:"Habitar la incertidumbre",i:"Se avanza también sin tener todo resuelto.",e:"R",q:"¿Qué puedo sostener hoy sin tener la respuesta?",p:["Soltá los hombros.","Decí: “Todavía no lo sé, y sigo”.","Quedate 30 segundos con la duda, sin resolverla."]},
+{t:"Desde donde estás, con lo que tenés",i:"Se avanza desde el cuerpo que tenés hoy, con lo que hay.",e:"M",q:"¿Qué tengo hoy a mano para cuidarme?",p:["Tocá algo que ya tenés y te sirve.","Nombrá 3 cosas que ya tenés a favor.","Hacé tu acción con lo que hay ahora: {a}."]},
+{t:"Agradecer y adoptar la postura",i:"Agradecerle a tu cuerpo cambia cómo lo tratás. El cuerpo acompaña la actitud que elegís.",e:"RM",q:"¿Qué le agradezco hoy a mi cuerpo?",p:["Decí gracias.","Enderezá la espalda y agradecé una cosa a tu cuerpo.","Adoptá la postura de quien ya se siente {s} y sostenela 30 segundos."]},
+{t:"Donde va tu atención, va tu energía",i:"Lo que atendés crece.",e:"R",q:"¿Dónde estuvo mi atención hoy?",p:["Mirá una sola cosa.","Escuchá los sonidos que te rodean.","Hacé tu acción con toda tu atención puesta ahí."]},
+{t:"Hecho es mejor que perfecto",i:"Un día imperfecto hecho vale más que un plan perfecto que no empieza.",e:"M",q:"¿Qué estoy postergando por querer que salga perfecto?",p:["Decí: “Así como está, sirve”.","Empezá eso que venís postergando.","Hacé la versión imperfecta y dala por terminada."]},
+{t:"Integración",i:"Lo que empezó con atención, práctica y repetición ahora sale más solo. Y te hace sentir bien.",e:"RCM",q:"¿Cómo sé que esto ya es parte de mí?",p:["Decí: “Esto ya es mío”.","Completá: “Hoy me siento distinto porque…”.","Decí la frase en voz alta y mandásela a alguien que te importa."]}
+];
+
+let extra=false, S=null, tmp={}, vista="hoy", ver=null, tick=null, saveT=null, tamHoy=1;
+const nuevo=()=>({plan:null,dias:{},ini:{},fin:{},semanal:{},vueltas:[]});
+const ymd=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const hechos=()=>Object.keys(S.dias).length;
+const hechoHoy=()=>Object.values(S.dias).some(d=>d.f===ymd());
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const sentirL=v=>{const x=SENTIR.find(s=>s[0]===v);return x?x[1]:(v||"bien")};
+const fill=x=>{const p=S.plan||tmp||{};return x.replace(/\{a\}/g,p.acc||"").replace(/\{n\}/g,p.anc||"").replace(/\{N\}/g,cap(p.anc||"")).replace(/\{s\}/g,sentirL(p.sentir)).replace(/\{id\}/g,p.ident||"alguien que se cuida")};
+const ICO={hoy:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',camino:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',mias:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>'};
+
+/* El chaleco a medida: el día que trabaja tu freno pasa al segundo lugar. Los cierres de semana no se mueven. */
+function ordenDe(freno){
+  const o=DIAS.map((_,i)=>i), f=FRENOS.find(x=>x[0]===freno); if(!f) return o;
+  const k=f[2]-1; if(k>1){o.splice(o.indexOf(k),1);o.splice(1,0,k)}
+  for(const fijo of [6,13,20]){const at=o.indexOf(fijo);if(at!==fijo){o.splice(at,1);o.splice(fijo,0,fijo)}}
+  return o;
+}
+const diaN=n=>DIAS[(S.plan.orden||DIAS.map((_,i)=>i))[n-1]];
+
+function save(){
+  try{localStorage.setItem(KEY+UID,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(async()=>{const {error}=await SB.from("habitos").upsert({user_id:UID,state:S,updated_at:new Date().toISOString()});setStatus(error?"Guardado en este teléfono.":"Guardado.")},500);
+}
+async function cargar(){
+  let loc=null;try{loc=JSON.parse(localStorage.getItem(KEY+UID))}catch(e){}
+  const {data,error}=await SB.from("habitos").select("state").eq("user_id",UID).maybeSingle();
+  S=Object.assign(nuevo(),(!error&&data&&data.state)||loc||{});
+}
+const pills=(k,list,val)=>'<div class="pills">'+list.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return '<button type="button" class="pill'+(val===v?" on":"")+'" data-set="'+k+'" data-v="'+esc(v)+'">'+esc(l)+'</button>'}).join("")+'</div>';
+const escala=(g,k,val)=>'<div class="pills">'+[1,2,3,4,5].map(n=>'<button type="button" class="pill'+(val===n?" on":"")+'" data-esc="'+g+":"+k+'" data-v="'+n+'" aria-label="'+n+' de 5">'+n+'</button>').join("")+'</div>';
+const emos=(val)=>'<div class="emojis">'+EMOS.map((e,i)=>'<button type="button" class="emo'+(val===i+1?" on":"")+'" data-emo="'+(i+1)+'" aria-label="'+e[1]+'">'+e[0]+'<small>'+e[1]+'</small></button>').join("")+'</div>';
+const zona=(cls,num,tit,body)=>'<section class="zone '+cls+'"><div class="zhead">'+(num?'<span class="znum">'+num+'</span>':'')+tit+'</div>'+body+'</section>';
+
+/* ---------- Tu punto de partida: de lo que creés que querés a lo que buscás de verdad ---------- */
+function vPlan(){
+  const a=AREAS.find(x=>x.id===tmp.area), n=[tmp.obj,tmp.sentir,tmp.area,tmp.acc,tmp.anc,tmp.freno].filter(x=>(x||"").trim()).length;
+  let h='<header class="dayhead"><div class="dayhero"><span class="dnum">21</span><div><p class="eyebrow">Hábitos conscientes</p><h2>Armá tu recorrido</h2></div></div><p class="mute">21 días. Cada día, una práctica de 1 a 30 segundos.</p><div class="pasos">'+[0,1,2,3,4,5].map(i=>'<i class="'+(i<n?"on":"")+'"></i>').join("")+'</div></header>';
+  h+=zona("z-reg",1,"¿Qué querés lograr?",pills("meta",METAS,tmp.meta)+'<label>Con tus palabras<textarea id="obj" rows="2" placeholder="Ej.: bajar de peso">'+esc(tmp.obj)+'</textarea></label>');
+  if((tmp.obj||"").trim()){
+    h+=zona("z-write",2,"Imaginá que ya lo lograste",'<p class="zq">¿Qué sentirías?</p>'+pills("sentir",SENTIR,tmp.sentir));
+    if(tmp.sentir) h+='<section class="zone z-idea"><div class="zhead">Lo que buscás de verdad</div><p class="zidea">Querés sentirte <b style="color:var(--gold2)">'+esc(sentirL(tmp.sentir))+'</b>.</p><p class="zfrase">“'+esc(tmp.obj.trim())+'” es un camino. Sentirte bien es el destino. Eso se entrena todos los días, desde hoy.</p></section>';
+  }
+  if(tmp.sentir){
+    h+=zona("z-reg",3,"¿Por dónde empezás a cuidarte?",pills("area",AREAS.map(x=>[x.id,x.l]),tmp.area));
+    if(a) h+=zona("z-do",4,"Tu acción de 30 segundos",'<p class="mute">Algo tan chico que lo harías hasta con sueño.</p>'+pills("acc",a.a,tmp.acc)+'<label>O escribí la tuya<input id="accPropia" value="'+esc(a.a.includes(tmp.acc)?"":tmp.acc)+'" placeholder="Ej.: salir a la vereda"></label>')+
+      zona("z-reg",5,"¿Cuándo?",'<p class="mute">Se pega a algo que ya hacés.</p>'+pills("anc",ANCLAS,tmp.anc))+
+      zona("z-reg",6,"¿Qué te suele frenar?",pills("freno",FRENOS.map(x=>[x[0],x[1]]),tmp.freno))+
+      zona("z-write",7,"¿En quién te querés convertir?",'<label>Soy…<input id="ident" value="'+esc(tmp.ident)+'" placeholder="alguien que se cuida"></label>')+
+      zona("z-reg",8,"Hoy, del 1 al 5",'<p class="mute">Al final lo volvés a responder y ves qué cambió.</p>'+CHECK.map(c=>'<p>'+c[1]+'</p>'+escala("ini",c[0],(tmp.ini||{})[c[0]])).join(""))+
+      '<button data-do="armar">Armar mi recorrido</button>';
+  }
+  return h;
+}
+function armar(){
+  const falta=!((tmp.obj||"").trim())?"Escribí qué querés lograr.":!tmp.sentir?"Elegí cómo te querés sentir.":!tmp.area?"Elegí por dónde empezás.":!((tmp.acc||"").trim())?"Elegí tu acción de 30 segundos.":!tmp.anc?"Elegí cuándo.":!tmp.freno?"Elegí qué te suele frenar.":CHECK.some(c=>!(tmp.ini||{})[c[0]])?"Respondé las 3 preguntas del 1 al 5.":"";
+  if(falta){setStatus(falta);return}
+  S=Object.assign(nuevo(),{vueltas:S.vueltas||[],ini:tmp.ini,plan:{obj:tmp.obj.trim(),sentir:tmp.sentir,area:tmp.area,acc:tmp.acc.trim(),anc:tmp.anc,freno:tmp.freno,ident:(tmp.ident||"").trim(),orden:ordenDe(tmp.freno),desde:ymd()}});
+  tmp={};vista="hoy";ver=null;save();render();scrollTo(0,0);
+}
+
+/* ---------- Resumen y camino ---------- */
+const prom=ds=>{const v=ds.map(d=>d.b).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length):0};
+function vStats(){
+  const ds=Object.values(S.dias), p=prom(ds);
+  return '<section class="card"><div class="stats"><div class="stat"><b>'+hechos()+'/21</b><span>prácticas</span></div><div class="stat"><b>'+(p?EMOS[Math.round(p)-1][0]:"–")+'</b><span>cómo te venís sintiendo</span></div></div><p class="note">Tu norte: sentirte '+esc(sentirL(S.plan.sentir))+'.</p></section>';
+}
+function vDias(){
+  const h=hechos(), act=Math.min(21,h+1);
+  return '<section class="card">'+ETAPAS.map((e,s)=>'<p class="eyebrow">'+e+'</p><div class="dots">'+[1,2,3,4,5,6,7].map(k=>{const n=s*7+k,ok=!!S.dias[n];return '<button class="dot'+(ok?" done":"")+(n===act&&!ok?" today":"")+'" data-ver="'+n+'"'+(ok||n===act?"":" disabled")+' aria-label="Día '+n+(ok?", hecho":"")+'">'+n+'</button>'}).join("")+'</div>').join("")+'<p class="mute small">'+h+' de 21 hechos. Tu recorrido avanza cuando vos lo hacés.</p></section>';
+}
+
+/* ---------- El día ---------- */
+function vDia(n){
+  const D=diaN(n), d=S.dias[n], P=S.plan, b=S.borr&&S.borr.n===n?S.borr:{};
+  let h='<header class="dayhead"><div class="dayhero"><span class="dnum">'+String(n).padStart(2,"0")+'</span><div><p class="eyebrow">Día '+n+' · '+ETAPAS[Math.floor((n-1)/7)]+'</p><h2>'+esc(D.t)+'</h2></div></div><div class="dayaxis"><span class="dlbl">Eje RCM</span><span class="chips">'+["R","C","M"].map(x=>'<span class="chip'+(D.e.includes(x)?" on":"")+'" title="'+AXN[x]+'">'+x+'</span>').join("")+'</span></div></header>';
+  h+='<section class="zone z-idea"><div class="zhead">La idea</div><p class="zidea">'+esc(fill(D.i))+'</p><p class="zfrase">Hoy no medís solo resultados. Medís cómo te sentís.</p></section>';
+  if(d){
+    h+='<section class="nextbox"><p><b>Lo hiciste</b> el '+esc(new Date(d.f+"T00:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long"}))+'.</p><p class="mute">'+(d.b?EMOS[d.b-1][0]+' · ':'')+esc(d.z||"")+(d.t?' · '+esc(d.t):'')+'</p>'+(d.c?'<p>“'+esc(d.c)+'”</p>':'')+'</section>';
+    return h;
+  }
+  h+=zona("z-reg","R","Reconocer",'<p class="zq">¿Cómo te sentís ahora?</p>'+emos(b.b)+'<p>¿Dónde lo sentís?</p>'+pills("z",ZONAS,b.z));
+  h+=zona("z-write","C","Comunicar",'<p class="zq">'+esc(fill(D.q))+'</p><textarea id="resp" rows="3" placeholder="Unas palabras alcanzan. También podés dictarlo con el micrófono del teclado.">'+esc(b.c)+'</textarea>');
+  h+=zona("z-do","M","Moverte",'<p>Elegí tu tamaño de hoy</p><div class="lvls">'+D.p.map((x,i)=>'<button type="button" data-tam="'+i+'" class="lvl'+(tamHoy===i?" on":"")+'"><b>'+["1 seg","10 seg","30 seg"][i]+'</b><span>'+esc(fill(x))+'</span></button>').join("")+'</div><div id="rj"></div><button data-do="empezar">Empezar</button><p class="note">Tu 1% de todos los días: '+esc(P.anc)+', '+esc(P.acc)+'.</p>');
+  return h;
+}
+function empezar(){
+  const b=S.borr||{}; if(!b.b){setStatus("Primero la R: elegí cómo te sentís.");return} if(!b.z){setStatus("Elegí dónde lo sentís.");return}
+  setStatus(""); const btn=document.querySelector('[data-do="empezar"]'), fin=Date.now()+[1,10,30][tamHoy]*1000; btn.hidden=true;
+  clearInterval(tick);tick=setInterval(()=>{const q=Math.max(0,Math.ceil((fin-Date.now())/1000)),r=$("rj");if(!r){clearInterval(tick);return}
+    if(q>0) r.innerHTML='<p class="reloj" role="timer">'+q+'</p>';
+    else{clearInterval(tick);r.innerHTML='<div class="bar"><button data-do="hecho">Lo hice</button><button class="ghost" data-do="otravez">Otra vez</button></div>'}},100);
+}
+function hecho(){
+  const n=hechos()+1, D=diaN(n), b=S.borr||{};
+  S.dias[n]={f:ymd(),b:b.b,z:b.z,c:(b.c||"").trim(),k:tamHoy,t:fill(D.p[tamHoy])};delete S.borr;extra=false;save();render();scrollTo(0,0);
+}
+
+/* ---------- Ajuste semanal: el recorrido cambia según lo que hiciste ---------- */
+const semPend=()=>[1,2].find(k=>hechos()>=k*7&&!S.semanal[k]);
+function semDatos(k){
+  const ds=[];for(let n=(k-1)*7+1;n<=k*7;n++) if(S.dias[n]) ds.push(S.dias[n]);
+  const f=ds.map(d=>new Date(d.f+"T00:00:00")).sort((a,b)=>a-b), dias=Math.round((f[f.length-1]-f[0])/86400000)+1, pk=ds.reduce((a,d)=>a+d.k,0)/ds.length;
+  const z={};ds.forEach(d=>z[d.z]=(z[d.z]||0)+1);const zona=Object.keys(z).sort((a,b)=>z[b]-z[a])[0];
+  const sug=dias>10?"chico":pk>=1.6&&dias<=8?"crecer":"igual";
+  const v=ds.filter(d=>d.b), ini=v.slice(0,3), fin=v.slice(-3);
+  return {dias,zona,veces:z[zona],sug,bi:prom(ini),bf:prom(fin)};
+}
+function vSemana(k){
+  const x=semDatos(k), T={chico:["Más chico","Achicá tu acción hasta que salga sola."],igual:["Igual","Tu tamaño funciona. Sostenelo."],crecer:["Un poco más","Ya te sale. Podés sumar un paso."]}, e=tmp.sem||x.sug;
+  const bien=x.bi&&x.bf?'<p class="note">Cómo te sentías al empezar la semana: '+EMOS[Math.round(x.bi)-1][0]+' · al cerrarla: '+EMOS[Math.round(x.bf)-1][0]+'</p>':'';
+  return '<header class="dayhead"><div class="dayhero"><span class="dnum">S'+k+'</span><div><p class="eyebrow">Ajuste semanal</p><h2>Semana '+k+' lista</h2></div></div></header>'+
+   '<section class="card"><div class="stats"><div class="stat"><b>7</b><span>prácticas</span></div><div class="stat"><b>'+x.dias+'</b><span>'+(x.dias===1?'día':'días')+'</span></div></div><p>Donde más lo sentiste: <b>'+esc(x.zona)+'</b> ('+x.veces+' de 7).</p>'+bien+'</section>'+
+   zona("z-do","M","Tu próxima semana",'<p class="mute">Con lo que hiciste, te sugiero: '+T[x.sug][0].toLowerCase()+'.</p>'+pills("sem",Object.keys(T).map(q=>[q,T[q][0]]),e)+'<p>'+T[e][1]+'</p><label>Tu acción<input id="accSem" value="'+esc(tmp.accSem===undefined?S.plan.acc:tmp.accSem)+'"></label><button data-do="semana">Seguir con esto</button>');
+}
+function vCierre(){
+  const ds=Object.values(S.dias), z={};ds.forEach(d=>z[d.z]=(z[d.z]||0)+1);const listo=CHECK.every(c=>S.fin[c[0]]), v=ds.filter(d=>d.b);
+  let h='<header class="dayhead"><div class="dayhero"><span class="dnum">21</span><div><p class="eyebrow">Cierre</p><h2>21 prácticas hechas</h2></div></div></header>';
+  h+='<section class="zone z-idea"><div class="zhead">Empezaste con</div><p class="zidea">“'+esc(S.plan.obj)+'”</p><p class="zfrase">Y lo que buscabas era sentirte '+esc(sentirL(S.plan.sentir))+'. ¿Cuánto más cerca estás?</p></section>';
+  h+=zona("z-reg","R","Hoy, del 1 al 5",CHECK.map(c=>'<p>'+c[1]+'</p>'+escala("fin",c[0],S.fin[c[0]])).join(""));
+  if(listo) h+='<section class="card"><h3>Lo que cambió</h3><div class="par"><span class="mute">Del 1 al 5</span><span class="mute">Antes</span><span class="mute">Ahora</span>'+CHECK.map(c=>'<span>'+c[1].replace(/[¿?]/g,"")+'</span><b>'+(S.ini[c[0]]||"–")+'</b><b>'+S.fin[c[0]]+'</b>').join("")+'</div>'+
+    (v.length>5?'<p class="note">Cómo te sentías los primeros días: '+EMOS[Math.round(prom(v.slice(0,3)))-1][0]+' · los últimos: '+EMOS[Math.round(prom(v.slice(-3)))-1][0]+'</p>':'')+
+    '<p>Tu cuerpo te habló más en: <b>'+esc(Object.keys(z).sort((a,b)=>z[b]-z[a])[0])+'</b>.</p><button data-do="otra">Elegir un objetivo nuevo</button></section>';
+  return h;
+}
+function vRespuestas(){
+  const ns=Object.keys(S.dias).map(Number).sort((a,b)=>b-a);
+  return '<section class="card"><h2>Mis respuestas</h2>'+(ns.length?ns.map(n=>'<div class="item"><p class="eyebrow">Día '+n+' · '+(S.dias[n].b?EMOS[S.dias[n].b-1][0]+' ':'')+esc(S.dias[n].z||"")+'</p><h3>'+esc(diaN(n).t)+'</h3>'+(S.dias[n].c?'<p>'+esc(S.dias[n].c)+'</p>':'')+'</div>').join(""):'<p class="mute">Acá vas a ver lo que escribas cada día.</p>')+
+   (S.vueltas.length?'<h3>Objetivos anteriores</h3>'+S.vueltas.map(v=>'<div class="item"><p>'+esc(v.obj)+'</p><p class="mute small">'+v.n+' prácticas</p></div>').join(""):'')+'</section>'+
+   zona("z-do","","Mi plan",'<p>'+esc(S.plan.obj)+' · para sentirme '+esc(sentirL(S.plan.sentir))+'</p><p class="mute">'+esc(cap(S.plan.anc))+': '+esc(S.plan.acc)+'.</p><label>Cambiar mi acción<input id="accNueva" value="'+esc(S.plan.acc)+'"></label><button class="ghost" data-do="cambiarAcc">Guardar</button>');
+}
+function render(){
+  let h="";
+  if(!S.plan) h=vPlan();
+  else{
+    const n=hechos(), k=semPend();
+    h='<div class="tabs">'+[["hoy","Hoy"],["camino","Mi camino"],["mias","Mis respuestas"]].map(t=>'<button class="tab '+(vista===t[0]?"on":"")+'" data-vista="'+t[0]+'">'+ICO[t[0]]+t[1]+'</button>').join("")+'</div>';
+    if(vista==="mias") h+=vRespuestas();
+    else if(vista==="camino") h+=vStats()+vDias();
+    else if(n>=21&&!ver) h+=vCierre();
+    else if(k&&!ver) h+=vSemana(k);
+    else if(ver) h+=vDia(ver)+(S.dias[ver]?'<button class="ghost" data-ver="">Volver a hoy</button>':'');
+    else if(hechoHoy()&&!extra) h+='<section class="nextbox"><h2>Lo de hoy ya está</h2><p>Mañana se abre el día '+(n+1)+'.</p><p class="mute">Hoy: '+esc(S.plan.anc)+', '+esc(S.plan.acc)+'.</p><button class="ghost" data-do="adelantar">Quiero hacer el próximo ahora</button></section>'+vStats();
+    else h+=vDia(n+1);
+  }
+  $("view").innerHTML='<div class="wrap">'+h+'<p class="mute small">Tus respuestas las ven vos y Rodrigo. Es entrenamiento de hábitos; no reemplaza a tu médico, nutricionista o psicólogo.</p></div>';
+}
+const leer=()=>{const v=i=>$(i)?$(i).value:undefined; if(!S.plan){for(const [i,k] of [["obj","obj"],["ident","ident"]]) if(v(i)!==undefined) tmp[k]=v(i); if(v("accPropia")) tmp.acc=v("accPropia")} else if(v("resp")!==undefined){const n=hechos()+1;S.borr=Object.assign({n},S.borr&&S.borr.n===n?S.borr:{},{c:v("resp")})} if(v("accSem")!==undefined) tmp.accSem=v("accSem")};
+let reT=null;
+document.addEventListener("input",e=>{if(!S) return;leer();if(e.target.id==="resp") save();if(e.target.id==="obj"&&!S.plan){clearTimeout(reT);reT=setTimeout(()=>{const y=scrollY,p=e.target.selectionStart;render();scrollTo(0,y);const o=$("obj");if(o){o.focus();o.setSelectionRange(p,p)}},700)}});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t) return;const d=t.dataset;
+  if(t.id==="sendCode") return sendCode(); if(t.id==="verifyCode") return verifyCode(); if(t.id==="otherEmail"){setLogin("");return renderLogin("email")}
+  if(d.act==="logout"){SB.auth.signOut().finally(()=>location.reload());return}
+  if(!S) return; leer(); const y=scrollY, pinta=()=>{render();scrollTo(0,y)};
+  if(d.emo){const n=hechos()+1;S.borr=Object.assign({n},S.borr&&S.borr.n===n?S.borr:{},{b:+d.emo});save();setStatus("");return pinta()}
+  if(d.set){if(d.set==="z"){const n=hechos()+1;S.borr=Object.assign({n},S.borr&&S.borr.n===n?S.borr:{},{z:d.v});save()}else if(d.set==="meta"){tmp.meta=d.v;tmp.obj=d.v}else{tmp[d.set]=d.v;if(d.set==="area")tmp.acc=""}setStatus("");return pinta()}
+  if(d.esc){const [g,k]=d.esc.split(":");if(g==="fin"){S.fin[k]=+d.v;save()}else{tmp.ini=Object.assign({},tmp.ini,{[k]:+d.v})}return pinta()}
+  if("tam" in d){tamHoy=+d.tam;clearInterval(tick);return pinta()}
+  if("ver" in d){ver=d.ver&&S.dias[d.ver]?+d.ver:null;vista="hoy";render();return scrollTo(0,0)}
+  if(d.vista){vista=d.vista;ver=null;return render()}
+  if(d.do==="armar") return armar(); if(d.do==="empezar") return empezar(); if(d.do==="hecho") return hecho(); if(d.do==="otravez") return pinta();
+  if(d.do==="adelantar"){extra=true;render();return scrollTo(0,0)}
+  if(d.do==="semana"){const k=semPend(),a=(tmp.accSem===undefined?S.plan.acc:tmp.accSem).trim();S.semanal[k]={r:tmp.sem||semDatos(k).sug,f:ymd()};if(a)S.plan.acc=a;tamHoy=S.semanal[k].r==="chico"?0:S.semanal[k].r==="crecer"?2:1;tmp={};save();render();return scrollTo(0,0)}
+  if(d.do==="cambiarAcc"){const a=$("accNueva").value.trim();if(a){S.plan.acc=a;save();render()}return}
+  if(d.do==="otra"){S.vueltas.push({obj:S.plan.obj,n:hechos(),ini:S.ini,fin:S.fin,dias:S.dias,plan:S.plan});S=Object.assign(nuevo(),{vueltas:S.vueltas});tmp={};save();render();return scrollTo(0,0)}
+});
+
+$("email").addEventListener("keydown",e=>{if(e.key==="Enter")sendCode()});
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")verifyCode()});
+(async()=>{const {data}=await SB.auth.getSession();if(data&&data.session) afterLogin(data.session);else renderLogin("email")})();
+</script>
+</body>
+</html>
