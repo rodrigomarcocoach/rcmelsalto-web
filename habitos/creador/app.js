@@ -34,33 +34,19 @@
   const refe = (r, c = '') => `<div class="rf"><b>${r.n}</b><p>${r.d}</p><p class="mu">${r.m}</p><a class="lk" href="${r.u}" target="_blank" rel="noopener">${r.l}</a>${c}</div>`;
   function orden(fr) { const o = DIAS.map((_, i) => i), f = FRENOS.find(x => x[0] === fr); if (f && f[2] > 2) { o.splice(o.indexOf(f[2] - 1), 1); o.splice(1, 0, f[2] - 1); } for (const k of [6, 13, 20]) { const a = o.indexOf(k); if (a !== k) { o.splice(a, 1); o.splice(k, 0, k); } } return o; }
 
-  // ---------- sonido: música de fondo + gestos futuristas. Se apaga todo junto, arriba ----------
-  let suena = false; for (const [e, x] of [['play', true], ['pause', false], ['ended', false]]) document.addEventListener(e, q => { if (q.target.tagName === 'VIDEO') { suena = x; musica(.5); } }, true); // si suena un video tuyo, la música se calla
-  let au = null, G = null, son = true, nt = 0; try { son = localStorage.getItem(KEY + '-s') !== '0'; } catch { }
-  const vibra = x => { try { navigator.vibrate?.(x); } catch { } }, MUSICA = .8, ESCALA = [440, 523.3, 587.3, 659.3, 784, 880];
+  // ---------- sonidos (sonido.js). Sin música de fondo. Se apagan todos juntos, arriba ----------
+  let au = null, G = null, son = true; try { son = localStorage.getItem(KEY + '-s') !== '0'; } catch { }
+  const vibra = x => { try { navigator.vibrate?.(x); } catch { } };
   function arma() { // se crea con el primer toque: el navegador no deja sonar antes
     if (au) { if (au.state !== 'running') au.resume(); return true; }
-    try {
-      au = new (window.AudioContext || window.webkitAudioContext)(); au.resume(); const M = au.createGain(), cp = au.createDynamicsCompressor(), rv = au.createConvolver(), rg = au.createGain(), L = au.sampleRate * 3 | 0, ir = au.createBuffer(2, L, au.sampleRate);
-      for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let q = 0; q < L; q++) x[q] = (Math.random() * 2 - 1) * Math.pow(1 - q / L, 2.8); } rv.buffer = ir; rg.gain.value = .5; rv.connect(rg).connect(M); M.connect(cp).connect(au.destination);
-      const n = au.createBuffer(1, au.sampleRate * 2, au.sampleRate), z = n.getChannelData(0); for (let q = 0; q < z.length; q++) z[q] = Math.random() * 2 - 1;
-      const mu = au.createGain(); mu.gain.value = 0; mu.connect(M); G = { M, rv, n, mu };
-      fetch('audio/musica.mp3').then(q => q.ok ? q.arrayBuffer() : Promise.reject()).then(b => new Promise((si, no) => au.decodeAudioData(b, si, no))).then(b => { const o = au.createBufferSource(); o.buffer = b; o.loop = true; o.loopStart = .12; o.loopEnd = 120.12; o.connect(mu); o.start(0, .12); G.lista = 1; musica(3); }).catch(() => { });
-      return true;
-    } catch { au = null; return false; }
+    try { au = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); au.resume(); const M = au.createGain(); M.connect(au.destination); G = { M, s: SONIDO.crea(au, M) }; return true; } catch { au = G = null; return false; }
   }
-  const musica = (t = 1) => { if (G) G.mu.gain.setTargetAtTime(son && !['toma3', 'arm3', 'serie'].includes(p) && !suena ? (p === 'reloj' ? MUSICA * .6 : MUSICA) : 0, au.currentTime, t / 3); };
-  // una voz: frecuencia inicial y final, volumen, ataque, duración, forma
-  const voz = (f0, f1, v, a, t, w = 'sine', d0 = 0) => { const n = au.currentTime + d0, o = au.createOscillator(), g = au.createGain(); o.type = w; o.frequency.setValueAtTime(f0, n); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, n + t * .7); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(.0004, n + t); o.connect(g); g.connect(G.M); g.connect(G.rv); o.start(n); o.stop(n + t + .05); return [o, g]; };
-  const aire = (f0, f1, v, t) => { const n = au.currentTime, o = au.createBufferSource(), f = au.createBiquadFilter(), g = au.createGain(); o.buffer = G.n; o.loop = true; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + t); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + t * .3); g.gain.exponentialRampToValueAtTime(.0004, n + t); o.connect(f).connect(g); g.connect(G.M); g.connect(G.rv); o.start(n); o.stop(n + t + .05); };
-  const si = f => (...x) => { if (son && arma()) try { f(...x); } catch { } };
-  const S1 = si(() => { const f = ESCALA[nt++ % 6]; voz(f, f, .05, .004, .9); voz(f * 2.76, f * 2.7, .014, .002, .35); voz(f * 2, f * 2, .012, .004, .6, 'sine', .11); }), // toque de cristal: sube una escala
-    S0 = si(() => { aire(420, 2400, .05, .8); voz(98, 46, .16, .02, 1); }), // cambio de pantalla: aire que pasa y un latido grave
-    S2 = si(() => { voz(146.8, 146.8, .08, .5, 3.4); voz(220, 220, .035, .8, 3); }), // empieza el reloj
-    S3 = si(() => { [440, 659.3, 880, 1318.5].forEach((f, q) => voz(f, f, [.07, .05, .04, .02][q], .01, 3.4 - q * .4, 'sine', q * .13)); voz(110, 55, .2, .02, 1.6); }); // logro: se abre
-  let carga = null; // sostener el umbral: energía que sube; si soltás, se apaga
-  const S4 = si(() => { const n = au.currentTime, o = au.createOscillator(), o2 = au.createOscillator(), f = au.createBiquadFilter(), g = au.createGain(); o.type = 'sawtooth'; o2.type = 'sine'; o.frequency.setValueAtTime(110, n); o.frequency.exponentialRampToValueAtTime(330, n + .9); o2.frequency.setValueAtTime(220, n); o2.frequency.exponentialRampToValueAtTime(990, n + .9); f.type = 'lowpass'; f.Q.value = 5; f.frequency.setValueAtTime(200, n); f.frequency.exponentialRampToValueAtTime(2200, n + .9); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.055, n + .85); o.connect(f).connect(g); o2.connect(g); g.connect(G.M); g.connect(G.rv); o.start(n); o2.start(n); carga = [o, o2, g]; }),
-    corta = () => { if (!carga) return; const [o, o2, g] = carga, n = au.currentTime; carga = null; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, .06); o.stop(n + .5); o2.stop(n + .5); };
+  const toca = (k, ...x) => { if (son && arma()) try { G.s[k](...x); } catch { } }, S0 = () => toca('pasaje'), S2 = () => toca('reloj'), S3 = () => toca('logro'), S4 = () => toca('carga'), corta = x => { if (G) try { G.s.corta(x); } catch { } };
+  // cada pieza suena distinto. Las escalas suben con el número y los tamaños bajan cuando crecen
+  function S1(t) {
+    if (!t?.dataset) return toca('volver'); const x = t.dataset, c = t.classList; if (x.e) return toca('opcion', (x.e.split(':')[2] - 1) / 4); if (x.tm) return toca('opcion', 1 - x.tm / 2); if (x.op || x.zo || x.sen || x.sale) return toca('opcion');
+    if (t.parentElement?.id === 'nav') return toca('seccion', [...t.parentElement.children].indexOf(t)); toca(c.contains('fa') ? c.contains('o') ? 'suave' : 'boton' : 'enlace');
+  }
   document.addEventListener('visibilitychange', () => { if (au) document.hidden ? au.suspend() : au.resume(); });
 
   // ---------- piezas ----------
@@ -200,7 +186,7 @@
     if (['r', 'c', 'm', 'reloj', 'listo'].includes(p)) S.donde = { p: p === 'r' || p === 'c' ? p : 'm', n: hechos() + 1, k: d.k }; else if (p === 'an' && !an.ej && !an.vieja) S.donde = { p: 'an', i: ai }; else return; guarda();
   }
   const lugar3 = () => en2() ? (nv === 3 ? H3.LUGAR[Math.min(20, h2())] : Portal.lugar(h2() + (hoy2() ? 0 : 1), 5, 10)) : Portal.lugar(hechos() + (hoyListo() ? 0 : 1), 2, 10);
-  let yendo = false; function ir(x) { if (yendo) return; yendo = true; S0(); E.classList.remove('fijo'); E.classList.add('sale'); setTimeout(() => { yendo = false; p = x; pinta(); musica(2); }, calm ? 0 : 340); }
+  let yendo = false; function ir(x) { if (yendo) return; yendo = true; S0(); E.classList.remove('fijo'); E.classList.add('sale'); setTimeout(() => { yendo = false; p = x; pinta(); }, calm ? 0 : 340); }
   function corre() { const T = [1, 10, 30][d.k ?? 1] * 1000, t0 = performance.now(); S2(); tick = setInterval(() => { const q = performance.now() - t0; if (!$('n')) return clearInterval(tick); $('n').textContent = Math.max(1, Math.ceil((T - q) / 1000)); $('ar').style.strokeDashoffset = 100 - Math.min(100, q / T * 100); if (q >= T) { clearInterval(tick); S3(); vibra([30, 60, 60]); if ($('t')) { $('n').textContent = '1%'; $('pie').innerHTML = fa('Ya está', 'ir:listo'); } else ir('listo'); } }, 60); }
   const cuentaMed = () => { const n = Object.keys(H2.leer(t2.pega)).length; return n ? `Reconocí ${n} de 21 prácticas.${n < 21 ? ' Las que faltan quedan como están.' : ''}` : 'Cuando la pegues, te digo cuántas reconozco.'; };
   const tope = () => { if ($('ej')) $('ej').hidden = !demo; };
@@ -270,9 +256,9 @@
   const borrador = () => { if (S.plan) { S.borr = { n: hechos() + 1, z: d.z, c: d.c || '' }; guarda(); } };
   const hace = k => { const [a, b] = k.split(':'); if (a === 'pide') return window.open('https://wa.me/5492915724766?text=' + encodeURIComponent(`Hola Rodrigo, terminé el nivel ${b} de Hábitos Conscientes.`), '_blank', 'noopener'); if (a === 'nivel') { nv = +b; d = {}; if (nv === 1 && S.borr?.n === hechos() + 1) d = { z: S.borr.z, c: S.borr.c }; if (S.alta2 && nv === 2 && !S.n2) t2 = { ...S.alta2.t2 }; ver = null; return ir(b === '1' && !S.plan ? 'inicio' : 'casa'); } if (a === 'ir' || a === 'a') { ir(b); } else if (a === 'vieja') { const v = S.vueltas[+b]; an = { ...arma2(v), vieja: 1 }; ai = 0; ir('an'); } else A[a](b); };
   $('atras').onclick = () => { S1(); if (p === 'an') { if (ai) { ai--; ir('an'); } else ir(an.nv === 2 ? 'casa' : 'mias'); return; } if (p === 'ia3') return ir(nv === 3 ? 'temp' : 'an'); if (p[0] === 'n' && p[1] === '3') return ir(P3[P3.indexOf(p) - 1] || 'casa'); if (p === 'temp' || p === 'refs') return ir('casa'); if (p === 'pub3') return ir('luz'); if (nv === 3 && p === 'ia2') return ir('gui3'); if (p === 'toma3' && TM && !TM.nue) return ir('mias'); if (nv === 3 && F2().includes(p)) return ir(F2()[F2().indexOf(p) - 1] || 'casa'); if (['n2ia', 'fin2'].includes(p)) return ir('casa'); if (p === 'n2m') return ir('n2a'); if (PAS2.includes(p)) return ir(PAS2[PAS2.indexOf(p) - 1] || 'casa'); if (en2() && F2().includes(p)) return ir({ idea2: 'casa', x2: 'idea2', c2: 'x2', ia2: 'c2', m: 'c2', listo: 'm' }[p]); const fl = ['casa', 'idea', 'r', 'c', 'm', 'reloj', 'listo'], i = PASOS.indexOf(p); ir(p === 'pacto' ? 'ini' : i > 0 ? PASOS[i - 1] : p === 'listo' ? 'm' : fl[fl.indexOf(p) - 1]); };
-  $('son').onclick = () => { son = !son; try { localStorage.setItem(KEY + '-s', son ? 1 : 0); } catch { } $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none'; if (son) S1(); if (G) { G.M.gain.setTargetAtTime(son ? 1 : 0, au.currentTime, .08); musica(1); } }; $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none';
+  $('son').onclick = () => { son = !son; try { localStorage.setItem(KEY + '-s', son ? 1 : 0); } catch { } $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none'; if (G) G.M.gain.setTargetAtTime(son ? 1 : 0, au.currentTime, .05); if (son) toca('boton'); }; $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none';
   document.addEventListener('click', e => {
-    if (p === 'serie' && !e.target.closest('[data-k]')) { salta = true; return; } const t = e.target.closest('[data-k],[data-op],[data-zo],[data-tm],[data-e],[data-dia],[data-ia],[data-sen],[data-sale]'); if (!t || t.disabled) return; const x = t.dataset; S1(); vibra(8);
+    if (p === 'serie' && !e.target.closest('[data-k]')) { salta = true; return; } const t = e.target.closest('[data-k],[data-op],[data-zo],[data-tm],[data-e],[data-dia],[data-ia],[data-sen],[data-sale]'); if (!t) { const q = e.target.closest('label.fa,label.lk,summary,a'); if (q && e.target.tagName !== 'INPUT') S1(q); return; } if (t.disabled) return; const x = t.dataset; S1(t); vibra(8);
     if (x.k) return hace(x.k);
     if (x.ia) { const m = $('iam'), t = iaTxt(x.ia); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => m.textContent = 'Copiada. Pegala en la IA y, cuando termines, volvé acá.', () => m.textContent = 'Abrí “Ver lo que se copia”, mantené apretado y elegí Copiar.'); return; }
     if (x.sen) { const s = S.n2.sen = S.n2.sen || {}; s[x.sen] ? delete s[x.sen] : s[x.sen] = 1; guarda(); return pinta(true); }
@@ -291,7 +277,7 @@
   document.addEventListener('pointermove', e => { const b = e.target.closest?.('.fa'); if (b) b.style.setProperty('--x', e.offsetX + 'px'); });
   // umbral: sostener. Con teclado o lector de pantalla, alcanza con activarlo
   let h = null; const suelta = () => { if (!h) return; const { b, r } = h; cancelAnimationFrame(r); h = null; corta(); b.style.setProperty('--k', 0); const q = $('pi'); if (q) q.textContent = 'Un poco más: mantené apretado'; };
-  document.addEventListener('pointerdown', e => { const b = e.target.closest?.('.um'); if (!b || e.button) return; b.setPointerCapture?.(e.pointerId); const t0 = performance.now(), T = 850; S4(); vibra(12); h = { b, r: 0 }; const f = t => { if (!h) return; const k = Math.min(1, (t - t0) / T); b.style.setProperty('--k', k); if (k >= 1) { h = null; corta(); vibra(35); b.dataset.ok = 1; hace(b.dataset.um); } else h.r = requestAnimationFrame(f); }; h.r = requestAnimationFrame(f); });
+  document.addEventListener('pointerdown', e => { const b = e.target.closest?.('.um'); if (!b || e.button) return; b.setPointerCapture?.(e.pointerId); const t0 = performance.now(), T = 850; S4(); vibra(12); h = { b, r: 0 }; const f = t => { if (!h) return; const k = Math.min(1, (t - t0) / T); b.style.setProperty('--k', k); if (k >= 1) { h = null; corta(true); vibra(35); b.dataset.ok = 1; hace(b.dataset.um); } else h.r = requestAnimationFrame(f); }; h.r = requestAnimationFrame(f); });
   for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, suelta); document.addEventListener('contextmenu', e => { if (e.target.closest?.('.um')) e.preventDefault(); });
   document.addEventListener('click', e => { const b = e.target.closest?.('.um'); if (b && e.detail === 0 && !b.dataset.ok) { b.style.setProperty('--k', 1); hace(b.dataset.um); } });
   (async () => { try { const x = window.HC_CARGAR ? await window.HC_CARGAR() : JSON.parse(localStorage.getItem(KEY)); if (x) S = Object.assign(nuevo(), x); if (S.borr && S.borr.n === hechos() + 1) d = { z: S.borr.z, c: S.borr.c, k: S.donde?.k }; if (S.alta && !S.plan) tmp = { ini: {}, ...S.alta.tmp }; } catch { if (window.HC_CARGAR) { E.innerHTML = '<div class="fin cen"><h2>Se cortó la conexión</h2><p class="mu">Tus días están guardados. Volvé a abrir la página.</p></div>'; return; } } if (S.n2?.plan) nv = 2; if (S.n3?.plan) nv = 3; if (S.alta2 && !S.n2) t2 = { ...S.alta2.t2 }; p = S.plan ? 'casa' : 'inicio'; pinta();
