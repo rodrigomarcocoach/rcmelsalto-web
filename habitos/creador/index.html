@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0a08">
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lexend:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=6">
 <style>
 #apps{display:flex;justify-content:space-between;gap:14px;padding:6px 20px 0}#apps a{min-height:44px;display:grid;align-content:center;font:600 17px/1.1 var(--d);color:var(--mute);text-decoration:none;border-bottom:1px solid #f1cf7926}#apps a.on{color:var(--gold2);border-color:var(--gold2)}
 #ing{position:relative;min-height:100dvh;max-width:560px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(36px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px;justify-content:flex-end}
@@ -35,7 +35,7 @@
 </section>
 
 <div id="app" hidden>
-  <header><div id="top"><button class="ic" id="atras" aria-label="Volver" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img src="img/logo.png" alt="1%"><b>Hábitos Conscientes</b><button class="ic" id="son" aria-label="Música y sonidos"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path id="ond" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a8 8 0 0 1 0 10"/></svg></button></div>
+  <header><div id="ej" hidden><span>Ejemplo</span><span><button class="lk" data-k="demoFin">Ver su final</button><button class="lk" data-k="demoNo" style="margin-left:18px">Salir</button></span></div><div id="top"><button class="ic" id="atras" aria-label="Volver" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img src="img/logo.png" alt="1%"><b>Hábitos Conscientes</b><button class="ic" id="son" aria-label="Música y sonidos"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path id="ond" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a8 8 0 0 1 0 10"/></svg></button></div>
   <nav id="apps" aria-label="Cambiar de app"><a href="/local/creador/">Domingos del 1%</a><a href="/reto/creador/">Venta Consciente</a><a class="on" aria-current="page">Hábitos</a></nav><div id="av"><i></i></div></header>
   <main id="esc" aria-live="polite"></main>
   <nav id="nav" aria-label="Secciones" hidden><button data-k="ir:casa">Inicio</button><button data-k="seguir">Seguir</button><button data-k="ir:mias">Mi recorrido</button></nav>
@@ -45,7 +45,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/viaje/portal.js?v=1"></script>
 <script src="dias.js?v=1"></script>
-<script src="analisis.js?v=4"></script>
+<script src="analisis.js?v=6"></script>
+<script src="nivel2.js?v=6"></script>
+<script src="nivel3.js?v=6"></script>
 <script>
 /* Entrada, control de creador y guardado. Las pantallas están en app.js y el contenido en dias.js. */
 const CONFIG={
@@ -72,7 +74,7 @@ async function entra(ses){
   window.HC_GUARDAR=S=>{try{localStorage.setItem(KEY+UID,JSON.stringify(S))}catch(e){}clearTimeout(T);
     T=setTimeout(async()=>{const {error}=await SB.from("habitos").upsert({user_id:UID,state:S,updated_at:new Date().toISOString()});g("aviso").textContent=error?"Guardado en este teléfono.":""},500)};
   window.HC_SALIR=salir;window.HC_CREADOR=true;window.HC_NOTA="Tus respuestas las ven vos y Rodrigo.";
-  g("ing").hidden=true;g("app").hidden=false;const s=document.createElement("script");s.src="app.js?v=3";document.body.append(s);
+  g("ing").hidden=true;g("app").hidden=false;const s=document.createElement("script");s.src="app.js?v=6";document.body.append(s);
 }
 (async()=>{const {data}=await SB.auth.getSession();if(data&&data.session)entra(data.session);else paso("mail")})();
 </script>
