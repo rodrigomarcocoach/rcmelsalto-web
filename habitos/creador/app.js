@@ -41,7 +41,7 @@
     if (au) { if (au.state !== 'running') au.resume(); return true; }
     try { au = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); au.resume(); const M = au.createGain(); M.connect(au.destination); G = { M, s: SONIDO.crea(au, M) }; return true; } catch { au = G = null; return false; }
   }
-  const toca = (k, ...x) => { if (son && arma()) try { G.s[k](...x); } catch { } }, GRANDE = ['idea', 'idea2', 'reloj', 'luz', 'an', 'serie', 'temp', 'arm3', 'inicio', 'n2m', 'n3m', 'pacto'], S0 = x => toca('pasaje', !x || GRANDE.includes(x)), S2 = () => toca('reloj'), S3 = () => toca('logro'), S4 = () => toca('carga'), corta = x => { if (G) try { G.s.corta(x); } catch { } };
+  const toca = (k, ...x) => { if (son && arma()) try { G.s[k](...x); } catch { } }, S0 = () => toca('pasaje'), S2 = () => toca('reloj'), S3 = () => toca('logro'), S4 = () => toca('carga'), corta = x => { if (G) try { G.s.corta(x); } catch { } };
   // cada pieza suena distinto. Las escalas suben con el número y los tamaños bajan cuando crecen
   function S1(t) {
     if (!t?.dataset) return toca('volver'); const x = t.dataset, c = t.classList; if (x.e) return toca('opcion', (x.e.split(':')[2] - 1) / 4); if (x.tm) return toca('opcion', 1 - x.tm / 2); if (x.op || x.zo || x.sen || x.sale) return toca('opcion');
@@ -186,8 +186,8 @@
     if (['r', 'c', 'm', 'reloj', 'listo'].includes(p)) S.donde = { p: p === 'r' || p === 'c' ? p : 'm', n: hechos() + 1, k: d.k }; else if (p === 'an' && !an.ej && !an.vieja) S.donde = { p: 'an', i: ai }; else return; guarda();
   }
   const lugar3 = () => en2() ? (nv === 3 ? H3.LUGAR[Math.min(20, h2())] : Portal.lugar(h2() + (hoy2() ? 0 : 1), 5, 10)) : Portal.lugar(hechos() + (hoyListo() ? 0 : 1), 2, 10);
-  let yendo = false; function ir(x) { if (yendo) return; yendo = true; S0(x); E.classList.remove('fijo'); E.classList.add('sale'); setTimeout(() => { yendo = false; p = x; pinta(); }, calm ? 0 : 340); }
-  function corre() { const T = [1, 10, 30][d.k ?? 1] * 1000, t0 = performance.now(); S2(); tick = setInterval(() => { const q = performance.now() - t0; if (!$('n')) return clearInterval(tick); $('n').textContent = Math.max(1, Math.ceil((T - q) / 1000)); $('ar').style.strokeDashoffset = 100 - Math.min(100, q / T * 100); if (q >= T) { clearInterval(tick); toca('campana'); vibra([30, 60, 60]); if ($('t')) { $('n').textContent = '1%'; $('pie').innerHTML = fa('Ya está', 'ir:listo'); } else ir('listo'); } }, 60); }
+  let yendo = false; function ir(x) { if (yendo) return; yendo = true; S0(); E.classList.remove('fijo'); E.classList.add('sale'); setTimeout(() => { yendo = false; p = x; pinta(); }, calm ? 0 : 340); }
+  function corre() { const T = [1, 10, 30][d.k ?? 1] * 1000, t0 = performance.now(); S2(); tick = setInterval(() => { const q = performance.now() - t0; if (!$('n')) return clearInterval(tick); $('n').textContent = Math.max(1, Math.ceil((T - q) / 1000)); $('ar').style.strokeDashoffset = 100 - Math.min(100, q / T * 100); if (q >= T) { clearInterval(tick); S3(); vibra([30, 60, 60]); if ($('t')) { $('n').textContent = '1%'; $('pie').innerHTML = fa('Ya está', 'ir:listo'); } else ir('listo'); } }, 60); }
   const cuentaMed = () => { const n = Object.keys(H2.leer(t2.pega)).length; return n ? `Reconocí ${n} de 21 prácticas.${n < 21 ? ' Las que faltan quedan como están.' : ''}` : 'Cuando la pegues, te digo cuántas reconozco.'; };
   const tope = () => { if ($('ej')) $('ej').hidden = !demo; };
   // ---------- la serie: tus videos, capítulo por capítulo ----------
