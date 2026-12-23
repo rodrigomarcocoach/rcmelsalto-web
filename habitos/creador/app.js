@@ -35,7 +35,7 @@
   function orden(fr) { const o = DIAS.map((_, i) => i), f = FRENOS.find(x => x[0] === fr); if (f && f[2] > 2) { o.splice(o.indexOf(f[2] - 1), 1); o.splice(1, 0, f[2] - 1); } for (const k of [6, 13, 20]) { const a = o.indexOf(k); if (a !== k) { o.splice(a, 1); o.splice(k, 0, k); } } return o; }
 
   // ---------- sonidos (sonido.js). Sin música de fondo. Se apagan todos juntos, arriba ----------
-  let au = null, G = null, son = true; try { son = localStorage.getItem(KEY + '-s') !== '0'; } catch { }
+  let au = null, G = null, son = true; try { son = localStorage.getItem(KEY + '-sonido') !== '0'; } catch { }
   const vibra = x => { try { navigator.vibrate?.(x); } catch { } };
   function arma() { // se crea con el primer toque: el navegador no deja sonar antes
     if (au) { if (au.state !== 'running') au.resume(); return true; }
@@ -47,7 +47,7 @@
     if (!t?.dataset) return toca('volver'); const x = t.dataset, c = t.classList; if (x.e) return toca('opcion', (x.e.split(':')[2] - 1) / 4); if (x.tm) return toca('opcion', 1 - x.tm / 2); if (x.op || x.zo || x.sen || x.sale) return toca('opcion');
     if (t.parentElement?.id === 'nav') return toca('seccion', [...t.parentElement.children].indexOf(t)); toca(c.contains('fa') ? c.contains('o') ? 'suave' : 'boton' : 'enlace');
   }
-  document.addEventListener('visibilitychange', () => { if (au) document.hidden ? au.suspend() : au.resume(); });
+  document.addEventListener('visibilitychange', () => { if (!au) return; if (document.hidden) return au.suspend(); const v = au; au = G = null; v.close().catch(() => { }); }); // al volver se arma de nuevo: algunos celulares lo dejan mudo después de la cámara o de otra app
 
   // ---------- piezas ----------
   const FL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
@@ -256,7 +256,7 @@
   const borrador = () => { if (S.plan) { S.borr = { n: hechos() + 1, z: d.z, c: d.c || '' }; guarda(); } };
   const hace = k => { const [a, b] = k.split(':'); if (a === 'pide') return window.open('https://wa.me/5492915724766?text=' + encodeURIComponent(`Hola Rodrigo, terminé el nivel ${b} de Hábitos Conscientes.`), '_blank', 'noopener'); if (a === 'nivel') { nv = +b; d = {}; if (nv === 1 && S.borr?.n === hechos() + 1) d = { z: S.borr.z, c: S.borr.c }; if (S.alta2 && nv === 2 && !S.n2) t2 = { ...S.alta2.t2 }; ver = null; return ir(b === '1' && !S.plan ? 'inicio' : 'casa'); } if (a === 'ir' || a === 'a') { ir(b); } else if (a === 'vieja') { const v = S.vueltas[+b]; an = { ...arma2(v), vieja: 1 }; ai = 0; ir('an'); } else A[a](b); };
   $('atras').onclick = () => { S1(); if (p === 'an') { if (ai) { ai--; ir('an'); } else ir(an.nv === 2 ? 'casa' : 'mias'); return; } if (p === 'ia3') return ir(nv === 3 ? 'temp' : 'an'); if (p[0] === 'n' && p[1] === '3') return ir(P3[P3.indexOf(p) - 1] || 'casa'); if (p === 'temp' || p === 'refs') return ir('casa'); if (p === 'pub3') return ir('luz'); if (nv === 3 && p === 'ia2') return ir('gui3'); if (p === 'toma3' && TM && !TM.nue) return ir('mias'); if (nv === 3 && F2().includes(p)) return ir(F2()[F2().indexOf(p) - 1] || 'casa'); if (['n2ia', 'fin2'].includes(p)) return ir('casa'); if (p === 'n2m') return ir('n2a'); if (PAS2.includes(p)) return ir(PAS2[PAS2.indexOf(p) - 1] || 'casa'); if (en2() && F2().includes(p)) return ir({ idea2: 'casa', x2: 'idea2', c2: 'x2', ia2: 'c2', m: 'c2', listo: 'm' }[p]); const fl = ['casa', 'idea', 'r', 'c', 'm', 'reloj', 'listo'], i = PASOS.indexOf(p); ir(p === 'pacto' ? 'ini' : i > 0 ? PASOS[i - 1] : p === 'listo' ? 'm' : fl[fl.indexOf(p) - 1]); };
-  $('son').onclick = () => { son = !son; try { localStorage.setItem(KEY + '-s', son ? 1 : 0); } catch { } $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none'; if (G) G.M.gain.setTargetAtTime(son ? 1 : 0, au.currentTime, .05); if (son) toca('boton'); }; $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none';
+  $('son').onclick = () => { son = !son; try { localStorage.setItem(KEY + '-sonido', son ? 1 : 0); } catch { } $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none'; if (G) G.M.gain.setTargetAtTime(son ? 1 : 0, au.currentTime, .05); if (son) toca('boton'); }; $('son').setAttribute('aria-pressed', son); $('ond').style.display = son ? '' : 'none';
   document.addEventListener('click', e => {
     if (p === 'serie' && !e.target.closest('[data-k]')) { salta = true; return; } const t = e.target.closest('[data-k],[data-op],[data-zo],[data-tm],[data-e],[data-dia],[data-ia],[data-sen],[data-sale]'); if (!t) { const q = e.target.closest('label.fa,label.lk,summary,a'); if (q && e.target.tagName !== 'INPUT') S1(q); return; } if (t.disabled) return; const x = t.dataset; S1(t); vibra(8);
     if (x.k) return hace(x.k);
