@@ -415,7 +415,7 @@
   };
 
   // 8 · Santa Rosa de noche: cada luz, una persona
-  const PERSONAS = 38;
+  const PERSONAS = 42;
   make[8] = () => {
     const S = mk(0x070b16, .01, 600, 50), reg = m => { mats.push(m); return m; };
     const CIU = `vec3 hz(vec3 v){float w=.5+.5*dot(normalize(v.xz+1e-5),normalize(vec2(-.8,-.6)));return mix(vec3(.05,.06,.1),vec3(.62,.32,.19),w*w*.85);}float ciu(vec2 p){return 1.-smoothstep(.8,1.04,length(p/vec2(21.,17.))+(vn(vec3(p*.22,3.))-.5)*.5);}float lag(vec2 p){return 1.-smoothstep(.9,1.02,length((p-vec2(-15.5,3.))/vec2(3.4,5.))+(vn(vec3(p*.6,1.))-.5)*.35);}`;
@@ -441,7 +441,7 @@
     // autos por las avenidas
     const car = reg(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: { value: 0 }, uH: { value: 800 } }, vertexShader: `uniform float uT,uH;attribute vec3 aR;varying vec3 c;void main(){float s=aR.x>.5?1.:-1.;float q=(fract(aR.y+uT*.012*(.6+aR.z)*s)-.5)*34.;float l=(floor(fract(aR.z*7.3)*7.)-3.)*6.+.5+s*.025;vec3 p=fract(aR.x*13.7)>.5?vec3(q,.02,l):vec3(l,.02,q*.8);vec4 m=modelViewMatrix*vec4(p,1.);c=s>0.?vec3(1.,.95,.85):vec3(1.,.12,.05);gl_PointSize=clamp(.05*uH/-m.z,1.,30.);gl_Position=projectionMatrix*m;}`, fragmentShader: `varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*pow(max(0.,1.-d),2.),1.);}` }));
     { const n = 260, q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); q.setAttribute('aR', new T.BufferAttribute(new Float32Array(n * 3).map(() => R()), 3)); const o = new T.Points(q, car); o.frustumCulled = false; S.scene.add(o); }
-    // las 38
+    // las 42
     const G = [V(.5, 0, 1.5)]; let gu = 0; while (G.length < PERSONAS && gu++ < 9000) { const a = R() * 6.283, r = pow(R(), .7) * 15, x = Math.round(cos(a) * r) + .32, z = Math.round(sin(a) * r * .85) + .2; if (inCity(x, z) && !inLag(x - 1, z) && G.every(g => g.distanceTo(V(x, 0, z)) > 1.9)) G.push(V(x, 0, z)); }
     G.sort((a, b) => a.distanceTo(G[0]) - b.distanceTo(G[0]));
     const bm = reg(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uT: { value: 0 } }, vertexShader: `varying vec2 v;varying float k,d;void main(){v=uv;k=length(instanceMatrix[1].xyz);vec4 o=modelMatrix*vec4(instanceMatrix[3].xyz,1.);vec3 e=normalize(cross(vec3(0.,1.,0.),cameraPosition-o.xyz));float D=length(cameraPosition-o.xyz);vec3 p=o.xyz+e*position.x*(.3+D*.03)+vec3(0.,position.y*k,0.);d=D;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: `varying vec2 v;varying float k,d;void main(){float x=abs(v.x-.5)*2.;float a=(exp(-x*x*60.)*1.5+exp(-x*x*7.)*.32)*pow(clamp(1.-v.y,0.,1.),1.7);gl_FragColor=vec4(vec3(1.,.74,.34)*a*min(k,1.)*1.1,1.);}` }));

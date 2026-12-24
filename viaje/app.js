@@ -15,7 +15,7 @@
     'Lo que repetís se hace camino. Entrenás la pausa, y elegís otra respuesta.',
     'Y todo esto sos vos. Lo que sentís, lo que pensás y lo que hacés, en un mismo cuerpo. Cuando lo integrás, empezás a crear.',
     'Abrí los ojos. ¿Qué decisión consciente tomo? Un paso. Eso es moverte.',
-    'Santa Rosa, La Pampa. Primero, una luz. Después, otra más. Treinta y ocho personas ya empezaron.',
+    'Santa Rosa, La Pampa. Primero, una luz. Después, otra más.',
     'Tu cambio no termina en vos. Lo nota tu casa, tu trabajo, tu comunidad. Y un día, cruza la frontera.',
     'Mirá dónde estamos. Te conectás con vos, y también con algo más grande. Somos parte de lo mismo.',
     'Hoy, un uno por ciento más conscientes.'];
@@ -201,7 +201,7 @@
   function hud(p) {
     const i = Math.min(FIN, Math.round(p - .12)); if (i !== cur) { cur = i; dots.forEach((d, j) => d.classList.toggle('y', j === i)); S9.forEach((d, j) => d.classList.toggle('v', j === i)); } $('top').classList.toggle('s', scrollY > via.offsetHeight - 120);
     if (!window.Viaje) return; const H = $('stage').clientHeight, z = Viaje.logoSize(), l = $('lg'); l.style.width = z + 'px'; l.style.top = H * .4 - z * .4864 + 'px'; l.style.opacity = ok ? clamp((p - 11.12) / .24) : (p > 10.8 ? 1 : 0);
-    const n = !ok || p < 7.4 || p > 9 ? 38 : Viaje.luces(p); if (n !== nl) { nl = n; $('luz').textContent = n; }
+    const n = !ok || p < 7.4 || p > 9 ? 42 : Viaje.luces(p); if (n !== nl) { nl = n; $('luz').textContent = n; }
     if (!ok) $('stage').style.backgroundImage = `url(img/e${Math.min(FIN, Math.floor(p + .3))}.jpg)`;
   }
   const piso = Math.max(.5, .85 / Math.min(devicePixelRatio || 1, 2)); // nunca bajar tanto como para que se vea pixelado
