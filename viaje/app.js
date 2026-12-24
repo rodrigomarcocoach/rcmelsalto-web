@@ -15,7 +15,7 @@
     'Lo que repetís se hace camino. Entrenás la pausa, y elegís otra respuesta.',
     'Y todo esto sos vos. Lo que sentís, lo que pensás y lo que hacés, en un mismo cuerpo. Cuando lo integrás, empezás a crear.',
     'Abrí los ojos. ¿Qué decisión consciente tomo? Un paso. Eso es moverte.',
-    'Santa Rosa, La Pampa. Primero, una luz. Después, otra más.',
+    'Santa Rosa, La Pampa. Primero, una luz. Después, otra más. Cuarenta y dos personas ya empezaron.',
     'Tu cambio no termina en vos. Lo nota tu casa, tu trabajo, tu comunidad. Y un día, cruza la frontera.',
     'Mirá dónde estamos. Te conectás con vos, y también con algo más grande. Somos parte de lo mismo.',
     'Hoy, un uno por ciento más conscientes.'];
@@ -116,7 +116,9 @@
       const trae = f => fetch(f).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((si, no) => au.decodeAudioData(b, si, no)));
       trae('audio/capitulo2.mp3').then(b => { G.c2 = b; if (cap) capitulo(true); }).catch(e => console.warn('audio capitulo2', e));
       const vz = G.vz = au.createGain(), ve = au.createGain(); ve.gain.value = .13; vz.connect(au.destination); vz.connect(ve).connect(sala(au)).connect(au.destination);
-      VOZ.reduce((q, _, i) => q.then(() => trae(`voz/${i}.mp3`)).then(b => { voz[i] = b; }).catch(e => console.warn('audio voz', i, e)), Promise.resolve());
+      // la frase de Santa Rosa con «cuarenta y dos personas» se sirve por ahora desde Higgsfield; si no llega, queda la del sitio
+      const FUERA = { 8: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3LhmrcpcmTykFJSvcwqgoRpG9er/aa911ef8-4a55-4865-a640-3fefc6a290c6.mp3' };
+      VOZ.reduce((q, _, i) => q.then(() => FUERA[i] ? trae(FUERA[i]).catch(() => trae(`voz/${i}.mp3`)) : trae(`voz/${i}.mp3`)).then(b => { voz[i] = b; }).catch(e => console.warn('audio voz', i, e)), Promise.resolve());
       const lat = () => { const t = au.currentTime; if (au.state === 'running') { if (G.cor.gain.value > .01) for (const [dt, v] of [[0, 1], [.24, .6]]) { const o = au.createOscillator(), g = au.createGain(); o.frequency.setValueAtTime(74, t + dt); o.frequency.exponentialRampToValueAtTime(38, t + dt + .16); g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(v, t + dt + .015); g.gain.exponentialRampToValueAtTime(.001, t + dt + .3); o.connect(g).connect(G.cor); o.start(t + dt); o.stop(t + dt + .32); } } setTimeout(lat, 1000); }; lat();
       // notas sueltas tipo piano: cada vez más vivas
       const nota = () => { const e = Math.max(0, esc0), viva = Math.min(1, e / 9); if (au.state === 'running' && G.not.gain.value > .01 && (paso++ % 2 === 0 || Math.random() < viva)) { const A = AC[Math.min(FIN, e)], m = A[1 + paso * 5 % 3] + 12 + (Math.random() < viva * .5 ? 12 : 0), t = au.currentTime; for (const [k, v] of [[1, .13], [2, .035], [3, .012]]) { const o = au.createOscillator(), g = au.createGain(); o.frequency.value = hz(m) * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + 3.2 / k); o.connect(g).connect(G.not); o.start(t); o.stop(t + 3.3 / k); } } setTimeout(nota, 880 - viva * 330); }; nota();
