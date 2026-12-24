@@ -1,0 +1,30 @@
+/* El efecto dominó: trece fichas, cada una una vez y media más grande que la anterior. La cámara se aleja con el scroll. */
+(() => {
+  const sec = document.getElementById('domi'), cv = document.getElementById('dcv'), T = window.THREE; if (!sec || !T) return;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = x => x * x * (3 - 2 * x), N = 13, K = 1.5, pasos = [...sec.querySelectorAll('.dt')], F = []; let ren, S, C, vis = false, ok = false, act = -1, ult = -1, x = 0, luz, fre, piso;
+  const h = i => Math.pow(K, i); for (let i = 0; i < N; i++) { F.push({ h: h(i), g: h(i) * .16, x }); x += h(i) * .16 + h(i) * .62; }
+  function arma() {
+    ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.outputColorSpace = T.SRGBColorSpace; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.15; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; S = new T.Scene(); C = new T.PerspectiveCamera(34, 1, .01, 4000);
+    // un estudio de luz cálida para que el oro refleje
+    const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256; const q = ec.getContext('2d'); q.fillStyle = '#070503'; q.fillRect(0, 0, 512, 256); for (const [a, b, w, hh, c] of [[60, 40, 120, 60, '#ffe2a6'], [300, 60, 60, 130, '#ff9a3c'], [420, 30, 50, 90, '#fff3d6'], [200, 190, 200, 30, '#5a3210']]) { const g = q.createRadialGradient(a + w / 2, b + hh / 2, 2, a + w / 2, b + hh / 2, Math.max(w, hh) * .75); g.addColorStop(0, c); g.addColorStop(1, '#0000'); q.fillStyle = g; q.fillRect(a - w, b - hh, w * 3, hh * 3); }
+    const et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.colorSpace = T.SRGBColorSpace; const pm = new T.PMREMGenerator(ren); S.environment = pm.fromEquirectangular(et).texture;
+    const oro = new T.MeshStandardMaterial({ color: 0xd9a23a, metalness: 1, roughness: .3, envMapIntensity: 1.7 }), pri = new T.MeshStandardMaterial({ color: 0xff8a24, emissive: 0xff6a10, emissiveIntensity: 1.4, metalness: .3, roughness: .4 });
+    F.forEach((f, i) => { const g = new T.Group(), b = .035 * f.h, sh = new T.Shape(), w = f.h * .5, r = f.h * .05; sh.moveTo(-w / 2 + r, 0); sh.lineTo(w / 2 - r, 0); sh.quadraticCurveTo(w / 2, 0, w / 2, r); sh.lineTo(w / 2, f.h - r); sh.quadraticCurveTo(w / 2, f.h, w / 2 - r, f.h); sh.lineTo(-w / 2 + r, f.h); sh.quadraticCurveTo(-w / 2, f.h, -w / 2, f.h - r); sh.lineTo(-w / 2, r); sh.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0);
+      const ge = new T.ExtrudeGeometry(sh, { depth: f.g - b, bevelThickness: b / 2, bevelSize: b / 2, bevelSegments: 3, curveSegments: 5 }); ge.translate(0, b / 2, b / 2); const m = new T.Mesh(ge, i ? oro : pri); m.castShadow = m.receiveShadow = true; m.rotation.y = Math.PI / 2; m.position.x = -f.g; g.add(m); g.position.x = f.x + f.g; S.add(g); f.o = g; });
+    piso = new T.Mesh(new T.PlaneGeometry(6000, 6000), new T.MeshStandardMaterial({ color: 0x2a1a0b, roughness: .55, metalness: .3, envMapIntensity: .5 })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; S.add(piso); luz = new T.DirectionalLight(0xffd9a0, 3.2); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -.0006; fre = new T.DirectionalLight(0xffc27a, 2.6); S.add(luz, luz.target, fre, fre.target, new T.HemisphereLight(0xffdca8, 0x2a1405, .9)); ok = true; mide();
+  }
+  const mide = () => { if (!ok) return; const w = cv.clientWidth, a = cv.clientHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); ren.setSize(w, a, false); C.aspect = w / a; C.updateProjectionMatrix(); };
+  // ángulo de reposo: cada ficha queda apoyada en la siguiente
+  const reposo = i => { if (i === N - 1) return Math.PI / 2; const f = F[i], n = F[i + 1], d = n.x - (f.x + f.g); return Math.asin(clamp(d / f.h, 0, 1)) * 1.02 + .33; };
+  let fin = 0, suave = 0; const toca = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+  function cuadro() {
+    requestAnimationFrame(cuadro); if (!vis || document.hidden) return; if (!ok) { try { arma(); } catch (e) { console.warn(e); vis = false; sec.classList.add('sin'); return; } }
+    const p = toca(); suave += (p - suave) * (calm ? 1 : .12); if (Math.abs(p - suave) < 1e-4 && ult === suave) return; ult = suave;
+    const e = clamp((suave - .1) / .74) * (N + .6); let cae = -1; fin = ss(clamp((suave - .8) / .2)); F.forEach((f, i) => { const k = clamp((e - i) / 1.35), a = reposo(i) * Math.pow(k, 1.9); f.o.rotation.z = -a; if (k > .02 && k < 1) cae = i; if (k > .72 && !f.s) { f.s = 1; window.dispatchEvent(new CustomEvent('ficha', { detail: i })); } if (k < .4) f.s = 0; });
+    const j = clamp(e - .2, 0, N - 1), H = Math.pow(K, Math.max(1.2, j)), i0 = Math.floor(j), x0 = F[i0].x + (F[Math.min(N - 1, i0 + 1)].x - F[i0].x) * (j - i0), an = C.aspect < 1, D = H * (an ? 6.2 + fin * 2 : 5 + fin * 1.4), a = .62 + suave * .5;
+    C.position.set(x0 - Math.cos(a) * D * .75, H * (1.05 + suave * .35), Math.sin(a) * D); C.lookAt(x0 - H * (an ? .1 : 1.5), H * (an ? .1 : .42), 0); C.near = H * .05; C.far = H * 90; C.updateProjectionMatrix(); S.fog = S.fog || new T.Fog(0x070503, 1, 10); S.fog.near = D * 1.1; S.fog.far = D * 3.4; S.background = S.background || new T.Color(0x070503);
+    luz.position.set(x0 - H * 3, H * 5, H * 3); luz.target.position.set(x0, H * .3, 0); fre.position.copy(C.position).add(new T.Vector3(-H * 2, H * 1.5, H)); fre.target.position.set(x0 + H, H * .5, 0); const s = luz.shadow.camera; s.left = s.bottom = -H * 4; s.right = s.top = H * 4; s.near = H * .1; s.far = H * 14; s.updateProjectionMatrix(); luz.shadow.normalBias = H * .01;
+    ren.render(S, C); const t = Math.min(pasos.length - 1, Math.floor(suave * pasos.length * .999)); if (t !== act) { act = t; pasos.forEach((d, i) => d.classList.toggle('v', i === t)); }
+  }
+  new IntersectionObserver(x => { vis = x[0].isIntersecting; ult = -1; }, { rootMargin: '30%' }).observe(sec); new ResizeObserver(() => { mide(); ult = -1; }).observe(cv); requestAnimationFrame(cuadro);
+})();
