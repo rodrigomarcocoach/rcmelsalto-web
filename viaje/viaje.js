@@ -294,7 +294,7 @@
     const q0 = new T.Mesh(new T.PlaneGeometry(2, 2), m); q0.frustumCulled = false; S.scene.add(q0);
     const big = W * min(devicePixelRatio || 1, 2) > 1000 && ren.capabilities.maxTextureSize >= 8192;
     const avisa = () => window.dispatchEvent(new Event('cuerpo'));
-    tl.load(IMG + (big ? 'lago.jpg' : 'lago-m.jpg'), x => { x.anisotropy = 8; m.uniforms.uF.value = x; S.lista = true; avisa(); }); tl.load(IMG + 'lago-m2.png', x => { x.generateMipmaps = false; x.minFilter = T.LinearFilter; m.uniforms.uK.value = x; avisa(); });
+    tl.load(IMG + (big ? 'lago.jpg' : 'lago-m-c.jpg'), x => { x.anisotropy = 8; m.uniforms.uF.value = x; S.lista = true; avisa(); }); tl.load(IMG + 'lago-m2.png', x => { x.generateMipmaps = false; x.minFilter = T.LinearFilter; m.uniforms.uK.value = x; avisa(); });
     S.up = (q, t) => {
       const u = m.uniforms, asp = W / Hh, z = asp < 1 ? 1.3 : 1.035, half = min(.33333 / asp, .5) / z, hx = half * asp, b = still ? 0 : 1;
       let y = mix(.86, .55, ss(.2, .5, q)); y = mix(y, .47, ss(.5, .7, q)); y = mix(y, asp < 1 ? .36 : .2, ss(.7, 1, q)); if (asp < 1) y += .07 * (1 - ss(.7, .9, q)); // vertical: deja la montaña arriba del texto
@@ -312,7 +312,7 @@
     const U = { uT: { value: 0 }, uD: { value: uno(14, 34, 64) }, uN: { value: uno(0, 0, 0) }, uM: { value: uno(0, 0, 0) }, uS: { value: uno(14, 34, 64) }, uHay: { value: 0 }, uSun: { value: V(1, 0, 0) }, uL: { value: V() }, uPx: { value: .0003 } };
     const load = (f, k, g) => tl.load(IMG + f, x => { x.anisotropy = 8; if (k !== 'uS') x.wrapS = T.RepeatWrapping; U[k].value = x; g && g(); window.dispatchEvent(new Event('cuerpo')); });
     const big = W * min(devicePixelRatio || 1, 2) > 1000 && ren.capabilities.maxTextureSize >= 8192;
-    load(big ? 'tierra-dia-8k.jpg' : 'tierra-dia.jpg', 'uD'); load('tierra-noche.jpg', 'uN'); load('tierra-mapa.jpg', 'uM'); load('sur.jpg', 'uS', () => U.uHay.value = 1);
+    load(big ? 'tierra-dia-8k.jpg' : 'tierra-dia-c.jpg', 'uD'); load('tierra-noche.jpg', 'uN'); load(big ? 'tierra-mapa.jpg' : 'tierra-mapa-c.jpg', 'uM'); load(big ? 'sur.jpg' : 'sur-c.jpg', 'uS', () => U.uHay.value = 1);
     const vs = `varying vec2 vU;varying vec3 vN,vV,vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
     const em = new T.ShaderMaterial({ uniforms: U, vertexShader: vs, fragmentShader: NOISE + `uniform float uT,uHay;uniform sampler2D uD,uN,uM,uS;uniform vec3 uSun;varying vec2 vU;varying vec3 vN,vV,vW;
       void main(){vec3 N=normalize(vN),v=normalize(vV);vec2 u=vU;vec3 E=normalize(cross(vec3(0.,1.,0.),N)),B=cross(N,E);
