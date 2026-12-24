@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>El viaje del 1%</title>
+<meta name="description" content="Un viaje en 3D desde tu ADN hasta la galaxia, con narración y música. Al final, tu práctica de 30 segundos del Método RCM.">
+<meta property="og:title" content="El viaje del 1%">
+<meta property="og:description" content="Un viaje desde tu ADN hasta la galaxia. Al final, tu 1% de hoy en 30 segundos.">
+<meta property="og:image" content="https://rcmelsalto.com/viaje/tarjeta.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://rcmelsalto.com/experiencia/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://rcmelsalto.com/experiencia/">
+<link rel="icon" href="/favicon.png">
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','959464557002976');fbq('track','PageView');fbq('track','ViewContent',{content_name:'El viaje del 1% (experiencia)'});
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Negro, dorado y crema de la marca; naranja solo en lo que se toca. Poco texto, letra grande, mucho aire. */
+:root{color-scheme:dark;--bk:#070503;--bk2:#130e08;--ln:#3a2d1a;--cr:#f6ecd8;--mu:#c6b698;--go:#e3b04b;--or:#f0801f;--d:"Barlow Condensed","Arial Narrow",sans-serif;--b:"DM Sans",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;background:var(--bk)}
+body{margin:0;background:var(--bk);color:var(--cr);font:18px/1.6 var(--b);overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(44px,7.2vw,92px)}h2{font-size:clamp(38px,5.4vw,68px)}h3{font-size:clamp(27px,3vw,36px)}
+a{color:inherit}img{max-width:100%;display:block}button,input,textarea{font:inherit;color:inherit}
+.band{padding:clamp(72px,10vw,140px) max(5vw,20px)}.in{max-width:1180px;margin:0 auto}
+.lead{color:var(--mu);font-size:20px;max-width:34em;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 26px;border:0;border-radius:99px;background:var(--or);color:#170a00;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:#ff983e}.btn.o{background:#0009;color:var(--cr);box-shadow:inset 0 0 0 1.5px var(--go)}.btn.o:hover{background:#2a1d08}
+:focus-visible{outline:3px solid #ffe09a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:6px;padding:10px max(16px,2.4vw);background:linear-gradient(#070503d9,#07050300)}
+#top.s{background:#070503f2}
+#top .l{margin-right:auto;width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none}#top .l img{width:88px;max-width:none;margin:-17px -18px}
+#top a:not(.l){padding:11px 12px;text-decoration:none;font-size:16px;font-weight:500;white-space:nowrap}#top a:hover{color:var(--go)}
+#son{width:48px;height:48px;border-radius:50%;border:0;background:#0009;box-shadow:inset 0 0 0 1.5px var(--go);cursor:pointer;display:grid;place-items:center;flex:none}
+#oir{position:fixed;z-index:21;right:14px;top:calc(76px + env(safe-area-inset-top,0px));min-height:46px;padding:0 18px;border:0;border-radius:99px;background:var(--go,#f1cf79);color:#140d04;font:600 17px/1 var(--b,Lexend),Verdana,sans-serif;cursor:pointer}#oir::before{content:'';position:absolute;right:18px;top:-6px;width:13px;height:13px;background:inherit;transform:rotate(45deg)}#oir[hidden]{display:none}
+#son svg{width:22px}#son[aria-pressed=false] .on{display:none}#son[aria-pressed=true] .off{display:none}
+#via{position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0a0603 url(/viaje/img/e0.jpg) center/cover}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s}#cv.y{opacity:1}
+#lg{position:absolute;left:50%;transform:translateX(-50%);mix-blend-mode:screen;max-width:none;opacity:0;pointer-events:none}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070503cc,#07050380 34%,#0000 60%);pointer-events:none}
+#rail{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:3;display:grid;gap:2px}
+#rail button{display:flex;justify-content:flex-end;align-items:center;gap:10px;height:34px;border:0;background:none;cursor:pointer;font-size:14px;padding:0 6px;text-shadow:0 1px 6px #000}
+#rail i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cr)}#rail span{opacity:0}#rail button:hover span,#rail .y span{opacity:1}#rail .y i{background:var(--go);box-shadow:0 0 12px var(--go)}
+#pasos{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+#pasos section{height:200vh;height:200svh}
+#pasos .t{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:90px max(5vw,20px) 40px;max-width:min(680px,60vw);text-shadow:0 2px 24px #000c,0 1px 3px #0009}
+#pasos .t p{font-size:clamp(19px,1.7vw,23px);line-height:1.5;max-width:25em}
+#pasos .m{font-size:17px!important;font-weight:500;color:#ffdf9b}#pasos .q{font-family:var(--d);font-weight:600;font-size:clamp(27px,3vw,40px)!important;line-height:1.1!important;color:#ffdf9b}
+#pasos .bs{display:flex;flex-wrap:wrap;gap:12px;pointer-events:auto;text-shadow:none;margin-top:8px}
+#pasos section:last-child .t{max-width:none;align-items:center;text-align:center;justify-content:flex-end;padding-bottom:4vh}
+#luz{font:700 clamp(110px,17vw,230px)/.82 var(--d)!important;color:#ffdf9b;font-variant-numeric:tabular-nums}
+.ba1,.ba2{position:absolute;left:0;right:0;height:0;background:#000;z-index:4;transition:height 1.6s cubic-bezier(.3,0,.1,1)}.ba1{top:0}.ba2{bottom:0}
+#hint{position:absolute;z-index:5;right:24px;bottom:16px;font-size:15px;color:var(--mu);opacity:0;transition:opacity 1s;pointer-events:none}
+#top,#rail,#pasos .bs{transition:opacity .9s}
+.cine .ba1,.cine .ba2{height:max(0px,min(11vh,calc((100vh - 100vw/2.39)/2)))}.cine #hint{animation:av 8s both}@keyframes av{0%,100%{opacity:0}15%,75%{opacity:.85}}.cine #pasos section:first-child .bs{opacity:0!important}.cine #top,.cine #rail,.cine #pasos .bs{opacity:0;pointer-events:none}.cine{cursor:none}
+.cine #pasos .t>*{opacity:0;transform:translateY(16px);transition:opacity 1.5s,transform 1.8s cubic-bezier(.2,.6,.2,1)}.cine #pasos .v .t>*{opacity:1;transform:none}.cine #pasos .v .t>:nth-child(2){transition-delay:.35s}.cine #pasos .v .t>:nth-child(3){transition-delay:1.5s}.cine #pasos .v .t>:nth-child(4){transition-delay:2.6s}
+@media(max-width:820px){.cine .ba1,.cine .ba2{height:4vh}#top a:not(.l){display:none}#top a.k{display:block!important}#rail{right:4px}#rail span{display:none}#rail button{height:22px}#rail i{width:7px;height:7px}
+#stage::after{background:linear-gradient(#0000 42%,#070503d0 80%,#070503f2)}#pasos .t{max-width:none;justify-content:flex-end;padding-bottom:44px;padding-right:38px;gap:12px}#pasos .bs .btn{padding-inline:20px}}
+</style>
+<nav id="top" aria-label="Secciones">
+  <a class="l" href="#via" aria-label="Inicio"><img src="/viaje/img/logo.jpg" alt="1%"></a>
+  <a class="k" href="#hoy">Mi 1% de hoy</a>
+  <button id="son" aria-pressed="false" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg></button>
+</nav>
+<button id="oir">Tocá para escuchar</button>
+
+<main>
+<div id="via">
+  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><img id="lg" src="/viaje/img/logo.jpg" alt=""><div id="rail"></div><i class="ba1"></i><i class="ba2"></i><p id="hint">Tocá la pantalla para frenar</p></div>
+  <div id="pasos">
+    <section><div class="t"><p class="m">ADN · 2 millonésimas de milímetro</p><h1>Todo lo grande empieza así de chico</h1><p>Un viaje desde tu interior hasta el infinito.</p><div class="bs"><button class="btn" id="play">Iniciar el viaje</button><a class="btn o" href="#hoy">Hacer mi 1% de hoy</a></div></div></section>
+    <section><div class="t"><p class="m">Célula · centésimas de milímetro</p><h2>Una sola célula hace su parte</h2><p>No carga con todo el cuerpo. Hace lo que le toca, hoy.</p><p class="q">Eso es el 1%: una acción de 30 segundos.</p></div></section>
+    <section><div class="t"><p class="m">Capilar · más fino que un pelo</p><h2>R · Reconocer</h2><p class="q">¿Qué siento ahora?</p><p>Frená. Respirá. Buscalo en el cuerpo.</p></div></section>
+    <section><div class="t"><p class="m">Red de capilares · milímetros</p><h2>Lo que se mueve en vos, llega lejos</h2><p>Una acción chica despierta la siguiente.</p></div></section>
+    <section><div class="t"><p class="m">Neuronas · hablan entre ellas</p><h2>C · Comunicar</h2><p class="q">¿Qué estoy pensando?</p><p>Mirá tus pensamientos como en el cine. Vos, en la butaca.</p></div></section>
+    <section><div class="t"><p class="m">Cerebro · un kilo y medio, más o menos</p><h2>Lo que repetís se hace camino</h2><p class="q">Entrenás la pausa. Y elegís otra respuesta.</p></div></section>
+    <section><div class="t"><p class="m">Vos · todo en un mismo cuerpo</p><h2>Y todo esto sos vos</h2><p>Lo que sentís, lo que pensás y lo que hacés.</p><p class="q">Cuando lo integrás, empezás a crear.</p></div></section>
+    <section><div class="t"><p class="m">Acá y ahora</p><h2>M · Moverte</h2><p class="q">¿Qué decisión consciente tomo?</p><p>Abrí los ojos. Elegí un paso.</p></div></section>
+    <section><div class="t"><p class="m">Santa Rosa, La Pampa</p><p id="luz" aria-label="42 personas">42</p><h2>personas ya empezaron</h2><p>Una luz. Después, otra.</p></div></section>
+    <section><div class="t"><p class="m">Planeta · 12.742 kilómetros</p><h2>Tu cambio no termina en vos</h2><p>Lo nota tu casa. Tu trabajo. Tu comunidad.</p><p class="q">Y un día, cruza la frontera.</p></div></section>
+    <section><div class="t"><p class="m">Infinito · 100.000 años luz</p><h2>Parte de algo más grande</h2><p>Te conectás con vos. Y también con lo que nos une.</p></div></section>
+    <section><div class="t"><h2>Hoy, un 1% más conscientes</h2><p>Un método. Una comunidad. Un paso por día.</p><div class="bs" style="justify-content:center"><a class="btn" href="#hoy">Empezar hoy</a></div></div></section>
+  </div>
+</div>
+
+<style>
+#hoy .cap2{font-family:var(--d);font-weight:600;font-size:clamp(23px,2.4vw,30px);line-height:1.2;color:#ffdf9b;margin-bottom:12px}#hoy{background:radial-gradient(60% 50% at 75% 40%,#2a1a06,#0000),var(--bk)}
+.dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(36px,6vw,90px);margin-top:48px;align-items:start}
+.ps{border:0;padding:0 0 34px;margin:0}.ps legend{font-family:var(--d);font-weight:700;font-size:30px;padding:0;margin-bottom:14px}.ps legend b{color:var(--go)}
+.ch{display:flex;flex-wrap:wrap;gap:10px}.ch label{cursor:pointer}.ch input{position:absolute;opacity:0}.ch span{display:flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:24px;box-shadow:inset 0 0 0 1.5px #6b5531;font-size:17px;line-height:1.3}
+.ch label:hover span{box-shadow:inset 0 0 0 1.5px var(--go)}.ch input:checked+span{background:var(--go);color:#1c1000;font-weight:700;box-shadow:none}.ch input:focus-visible+span{outline:3px solid #ffe09a;outline-offset:2px}
+.tx{width:100%;border:0;border-radius:16px;background:#1d150b;box-shadow:inset 0 0 0 1.5px #6b5531;padding:14px 18px;font-size:18px;line-height:1.5;resize:vertical}.tx::placeholder{color:#a8977a}
+.no{font-size:16px;color:var(--mu);margin-top:10px}
+#reloj{position:sticky;top:90px;text-align:center}
+#aro{position:relative;width:min(340px,78vw);aspect-ratio:1;margin:0 auto 22px}#aro svg{position:absolute;inset:0;transform:rotate(-90deg)}#aro circle{fill:none;stroke-width:7}
+#num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--d);font-weight:700;font-size:112px;line-height:.9}#num small{font:500 17px/1.35 var(--b);color:var(--mu);max-width:12em;margin-top:8px}
+#cielo{display:block;width:100%;height:auto;margin-top:14px}
+#mas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-top:72px}
+.lk{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer;color:var(--mu);font-size:16px}
+#dia summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:500}#dia li{padding:12px 0;border-top:1px solid var(--ln);font-size:17px}#dia ul{list-style:none;padding:0}
+@media(max-width:820px){.dos{grid-template-columns:minmax(0,1fr)}#reloj{position:static}}
+</style>
+<section class="band" id="hoy"><div class="in">
+  <p class="cap2">Segunda parte · Ahora lo vivís vos</p><h2>Tu 1% de hoy</h2><p class="lead">Tres toques y 30 segundos. Cada día que lo hacés, se enciende una estrella tuya.</p>
+  <form class="dos" id="f">
+    <div>
+      <fieldset class="ps"><legend><b>R</b> · ¿Dónde lo siento?</legend><div class="ch" id="r"></div></fieldset>
+      <fieldset class="ps"><legend><b>C</b> · ¿Qué estoy pensando?</legend><textarea class="tx" id="c" rows="2" maxlength="240" aria-label="Qué estoy pensando" placeholder="Una frase, tal como aparece"></textarea><p class="no">Es tuyo: nadie más ve lo que escribís.</p></fieldset>
+      <fieldset class="ps" style="padding-bottom:0"><legend><b>M</b> · ¿Qué paso elijo?</legend><div class="ch" id="m"></div><input class="tx" id="mo" maxlength="120" aria-label="Otro paso" placeholder="O escribí el tuyo" style="margin-top:12px"></fieldset>
+    </div>
+    <div id="reloj">
+      <div id="aro"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" stroke="#33260f"/><circle id="arco" cx="100" cy="100" r="94" stroke="#e3b04b" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><div id="num" role="timer"><span id="seg">30</span><small id="txt">segundos para tu paso</small></div></div>
+      <button class="btn" id="go">Empezar mis 30 segundos</button><p class="no" id="msg" role="status"></p>
+    </div>
+  </form>
+  <div id="mas"><h3 id="cuenta">Tu cielo está listo para la primera estrella</h3><button class="lk" id="des" hidden>Borrar el de hoy</button></div>
+  <svg id="cielo" viewBox="0 0 1180 300" role="img" aria-label="Cien estrellas, una por cada día"></svg>
+  <details id="dia" hidden><summary>Ver mis días</summary><ul id="lista"></ul></details>
+</div></section>
+
+<style>
+footer{padding:36px max(5vw,20px) 48px;font-size:15px;color:var(--mu)}footer p{max-width:60em;margin:0 auto 8px;text-align:center}
+</style>
+</main>
+<footer><p>Método RCM · Rodrigo Marco. <a href="/privacidad/" style="color:inherit">Privacidad</a>. Entrenamiento de la mentalidad; no reemplaza un tratamiento médico o psicológico.</p><p>Escenas 3D ilustrativas. Lago Nahuel Huapi: foto de Franco Garcia (Pexels). Tierra: NASA. Nubes y Vía Láctea: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, adaptadas. Figura humana: MakeHuman. Música original con instrumentos reales de VSCO 2 CE y University of Iowa (uso libre). Voz rioplatense generada con un modelo libre (Orpheus Rioplatense).</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="viaje.js?v=exp1"></script>
+<script src="app.js?v=exp1"></script>
+<script>
+/* Seguimiento con el píxel de Meta: solo quién inicia el viaje. Esta versión no tiene oferta. */
+document.getElementById('play')?.addEventListener('click', () => { try { fbq('trackCustom', 'ViajeIniciado', { version: 'experiencia' }); } catch (e) { } }, { once: true });
+</script>
+</body>
+</html>
