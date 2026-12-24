@@ -185,7 +185,8 @@
   $('rail').innerHTML = ESC.map(x => `<button type="button" aria-label="Ir a ${x}"><span>${x}</span><i></i></button>`).join('');
   const dots = [...$('rail').children]; dots.forEach((b, i) => b.onclick = () => { stop(); scrollTo({ top: via.offsetTop + unit() * (i + .12), behavior: calm ? 'auto' : 'smooth' }); });
   let auto = null, last = 0, sm = pos(), t0 = 0, ok = false, ms = 16, cnt = 0, dirty = true, cur = -1, nl = -1;
-  const stop = () => { if (auto) { auto = null; callar(); root.classList.remove('cine'); $('play').textContent = 'Seguir el viaje'; } };
+  // si la persona toca la pantalla, la cámara queda en sus manos pero la frase que está sonando termina
+  const stop = () => { if (auto) { auto = null; root.classList.remove('cine'); $('play').textContent = 'Seguir el viaje'; } };
   for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, ev => { if (ev.target !== $('play')) stop(); }, { passive: true });
   $('play').onclick = () => {
     const p0 = pos(); auto = { p: p0 > secs - 1 ? 0 : p0, v: 0, i: -1, dicho: false }; if (!auto.p) scrollTo(0, via.offsetTop); sm = auto.p; sonido(true); root.classList.add('cine');
@@ -193,7 +194,7 @@
   };
   // la cámara espera a la voz: avanza lento mientras habla y salta de escala cuando termina
   function director(dt) {
-    const A = auto, i = Math.min(FIN, Math.floor(A.p + .06)); if (i !== A.i) { A.i = i; A.t = 0; A.dicho = false; const yo = A; decir(i).then(() => { if (auto === yo && yo.i === i) yo.dicho = true; }); }
+    const A = auto, i = Math.min(FIN, Math.floor(A.p + .06)); if (i !== A.i) { A.i = i; A.t = 0; A.dicho = false; ultima = i; const yo = A; decir(i).then(() => { if (auto === yo && yo.i === i) yo.dicho = true; }); }
     A.t += dt; const f = A.p - i; let v; if (i === FIN) v = f < .5 ? .09 : 0; else if (f < .5) v = A.dicho && A.t > 5 ? .16 : f < .4 ? .062 : .012; else v = A.dicho || f > .52 ? .23 : .01;
     A.v += (v - A.v) * Math.min(1, dt * 1.6); A.p = Math.min(FIN + .5, A.p + A.v * dt); scrollTo(0, via.offsetTop + unit() * A.p);
     if (i === FIN && A.dicho && A.t > 7) { auto = null; root.classList.remove('cine'); $('play').textContent = 'Repetir el viaje'; }
@@ -204,11 +205,18 @@
     const n = !ok || p < 7.4 || p > 9 ? 42 : Viaje.luces(p); if (n !== nl) { nl = n; $('luz').textContent = n; }
     if (!ok) $('stage').style.backgroundImage = `url(img/e${Math.min(FIN, Math.floor(p + .3))}.jpg)`;
   }
+  // la voz también acompaña a quien baja con el dedo: cuando se queda en una escena, se dice su frase
+  let ultima = -1, quieto = 0;
+  function narra(dt, seen) {
+    if (auto || !au || !G.on || !seen || cur < 0) { quieto = 0; return; }
+    if (cur === ultima || Math.abs(pos() - sm) > .03) { quieto = 0; return; }
+    if ((quieto += dt) > .7) { quieto = 0; ultima = cur; decir(cur); }
+  }
   const piso = Math.max(.5, .85 / Math.min(devicePixelRatio || 1, 2)); // nunca bajar tanto como para que se vea pixelado
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (auto) director(dt);
     const tg = auto ? auto.p : pos(), seen = scrollY < via.offsetTop + via.offsetHeight, was = sm; sm += (tg - sm) * (calm ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(tg - sm) < 1e-4) sm = tg;
-    hud(sm); mezcla(sm, seen); if (!ok || !seen || document.hidden) return; if (calm && !auto && was === sm && !dirty) return; dirty = false;
+    hud(sm); mezcla(sm, seen); narra(dt, seen); if (!ok || !seen || document.hidden) return; if (calm && !auto && was === sm && !dirty) return; dirty = false;
     t0 += dt; try { Viaje.render(sm, calm && !auto ? 4 : t0 + 3); } catch (e) { console.error(e); ok = false; $('cv').classList.remove('y'); return; }
     ms += (dt * 1000 - ms) * .06; if (++cnt > 50 && ms > 34 && Viaje.quality > piso + .01) { Viaje.quality = Math.max(piso, Viaje.quality * .85); cnt = 0; ms = 20; }
   }
