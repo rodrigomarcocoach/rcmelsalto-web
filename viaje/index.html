@@ -80,7 +80,10 @@ a{color:inherit}img{max-width:100%;display:block}button,input,textarea{font:inhe
 <div id="via">
   <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><img id="lg" src="img/logo.jpg" alt=""><div id="rail"></div><i class="ba1"></i><i class="ba2"></i><p id="hint">Tocá la pantalla para frenar</p></div>
   <div id="pasos">
-    <section><div class="t"><p class="m">ADN · 2 millonésimas de milímetro</p><h1>Todo lo grande empieza así de chico</h1><p>Un viaje desde tu interior hasta el infinito.</p><div class="bs"><button class="btn" id="play">Iniciar el viaje</button><a class="btn o" href="#hoy">Hacer mi 1% de hoy</a></div></div></section>
+    <section><div class="t"><p class="m">ADN · 2 millonésimas de milímetro</p><h1>Todo lo grande empieza así de chico</h1><p>Un viaje desde tu interior hasta el infinito.</p><div class="bs"><button class="btn" id="play">Iniciar el viaje</button><a class="btn o" href="#hoy">Hacer mi 1% de hoy</a><script>
+    /* Si tocan «Iniciar el viaje» antes de que termine de cargar, el toque no se pierde: queda anotado y el viaje arranca apenas está listo */
+    document.getElementById('play').addEventListener('click', function () { if (this.onclick || window.viajePend) return; window.viajePend = this.textContent; this.textContent = 'Abriendo…'; try { fbq('trackCustom', 'ViajeIniciado'); } catch (e) { } });
+    </script></div></div></section>
     <section><div class="t"><p class="m">Célula · centésimas de milímetro</p><h2>Una sola célula hace su parte</h2><p>No carga con todo el cuerpo. Hace lo que le toca, hoy.</p><p class="q">Eso es el 1%: una acción de 30 segundos.</p></div></section>
     <section><div class="t"><p class="m">Capilar · más fino que un pelo</p><h2>R · Reconocer</h2><p class="q">¿Qué siento ahora?</p><p>Frená. Respirá. Buscalo en el cuerpo.</p></div></section>
     <section><div class="t"><p class="m">Red de capilares · milímetros</p><h2>Lo que se mueve en vos, llega lejos</h2><p>Una acción chica despierta la siguiente.</p></div></section>
@@ -190,6 +193,11 @@ footer{padding:36px max(5vw,20px) 48px;font-size:15px;color:var(--mu)}footer p{m
   const ev = (n, d) => { try { fbq('trackCustom', n, d || {}); } catch (e) { } }, una = {};
   const vez = (n, d) => { if (!una[n]) { una[n] = 1; ev(n, d); } };
   document.getElementById('play')?.addEventListener('click', () => vez('ViajeIniciado'));
+  if (window.viajePend) { const pl = document.getElementById('play'); una.ViajeIniciado = 1; pl.textContent = window.viajePend; if (pl.onclick) pl.click(); }
+  // quien baja con el dedo también viaja: se marca al llegar a la segunda escena, a la mitad y al final; y a los 10 segundos, quién sigue en la página
+  const via = document.getElementById('via'), pasos = [[1, 'ViajeConDedo'], [6, 'ViajeMitad'], [11, 'ViajeFinal']];
+  addEventListener('scroll', () => { const e = (scrollY - via.offsetTop) / (via.offsetHeight / 12); for (const [n, k] of pasos) if (e >= n && e < 12 && !(n === 1 && una.ViajeIniciado)) vez(k); }, { passive: true });
+  setTimeout(() => vez('Viaje10Segundos'), 10000);
   document.getElementById('sigue')?.addEventListener('click', () => vez('ViajeSigue'));
   const inv = document.getElementById('inv');
   if (inv && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vez('VioDomingos'); io.disconnect(); } }, { threshold: .4 }); io.observe(inv); }
